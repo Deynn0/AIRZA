@@ -1,0 +1,66 @@
+:root {
+  --bg-deep: #13252f;
+  --bg-slate: #1a313d;
+  --bg-surface: #1e3846;
+  --bg-card-glass: rgba(21, 39, 49, 0.74);
+  --bg-card-solid: #182e3a;
+  --bg-parchment: #f3f2ef;
+  --text-primary: #f4f5f3;
+  --text-muted: rgba(236, 242, 243, 0.76);
+  --text-subtle: rgba(236, 242, 243, 0.54);
+  --text-dark: #152832;
+  --text-dark-muted: #4b616c;
+  --blush: #e6c2c4;
+  --blush-hover: #eed1d3;
+  --border-glass: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-dark: rgba(21, 40, 50, 0.12);
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* Custom hairline scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
