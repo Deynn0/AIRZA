@@ -1,24 +1,39 @@
 :root {
-  --bg-deep: #13252f;
-  --bg-slate: #1a313d;
-  --bg-surface: #1e3846;
-  --bg-card-glass: rgba(21, 39, 49, 0.74);
-  --bg-card-solid: #182e3a;
-  --bg-parchment: #f3f2ef;
-  --text-primary: #f4f5f3;
-  --text-muted: rgba(236, 242, 243, 0.76);
-  --text-subtle: rgba(236, 242, 243, 0.54);
-  --text-dark: #152832;
-  --text-dark-muted: #4b616c;
-  --blush: #e6c2c4;
-  --blush-hover: #eed1d3;
-  --border-glass: rgba(255, 255, 255, 0.16);
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-dark: rgba(21, 40, 50, 0.12);
+  --bg-space: #050608;
+  --bg-app: #050608;
+  --bg-secondary: #101318;
+  --bg-sidebar: #080a0f;
+  --bg-topbar: rgba(5, 6, 8, 0.86);
+  --surface-card: #101318;
+  --surface-muted: #161b24;
+  --surface-hover: #1c222e;
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(57, 139, 255, 0.35);
 
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --blue-primary: #398bff;
+  --cyan-accent: #42d6e8;
+  --emerald-700: #398bff;
+  --emerald-600: #42d6e8;
+  --emerald-500: #42d6e8;
+  --emerald-soft: rgba(57, 139, 255, 0.14);
+
+  --text-primary: #ffffff;
+  --text-secondary: #d5dce6;
+  --text-muted: #a7afbd;
+  --text-on-dark: #ffffff;
+
+  --aqi-green: #35c98a;
+  --aqi-yellow: #f6c453;
+  --aqi-orange: #ff934d;
+  --aqi-red: #f05252;
+  --aqi-purple: #a879e8;
+
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  --font-heading: 'Michroma', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 *,
@@ -31,13 +46,14 @@ html {
   scroll-behavior: smooth;
 }
 
+html,
 body {
   margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--bg-deep);
+  padding: 0;
+  font-family: var(--font-body);
+  background-color: var(--bg-space);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -46,21 +62,20 @@ select {
   font-family: inherit;
 }
 
-a {
-  color: inherit;
+code {
+  font-family: var(--font-body);
+  font-size: 0.9em;
 }
 
-/* Custom hairline scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg-deep);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
