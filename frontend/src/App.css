@@ -3507,3 +3507,334 @@
   letter-spacing: 0.12em;
   color: var(--blush);
 }
+
+/* ================= PHASE 8: STATIONS, HISTORY & PROVENANCE UI ================= */
+.location-provenance-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  background: rgba(24, 48, 62, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.location-provenance-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.prov-freshness {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  border: 1px solid rgba(126, 196, 167, 0.45);
+  color: #a9e2ca;
+}
+
+.prov-freshness.is-stale {
+  border-color: rgba(235, 190, 110, 0.5);
+  color: #f3cc7a;
+}
+
+.prov-naqi-warn {
+  color: #f3cc7a;
+  font-size: 11.5px;
+}
+
+.station-panel,
+.history-panel {
+  margin-top: 18px;
+  padding: 22px 24px;
+  background: rgba(24, 48, 62, 0.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+}
+
+.station-panel__head,
+.history-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.station-panel__sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.station-clear-btn,
+.history-sync-btn,
+.btn-reset-boundary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.station-clear-btn:hover,
+.history-sync-btn:hover:not(:disabled) {
+  border-color: var(--blush);
+  background: rgba(230, 194, 196, 0.14);
+}
+
+.history-sync-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.station-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.station-card {
+  text-align: left;
+  padding: 14px;
+  background: rgba(15, 31, 41, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.station-card.is-selected,
+.station-card:hover {
+  border-color: var(--blush);
+  background: rgba(230, 194, 196, 0.1);
+}
+
+.station-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+.station-distance {
+  font-family: var(--font-mono);
+  color: var(--blush);
+}
+
+.station-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+}
+
+.station-status-badge.is-live {
+  background: rgba(126, 196, 167, 0.15);
+  color: #a9e2ca;
+}
+
+.station-status-badge.is-stale {
+  background: rgba(235, 190, 110, 0.16);
+  color: #f3cc7a;
+}
+
+.station-status-badge.is-meta {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+
+.station-card__name {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.station-card__meta {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.station-pollutant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.st-pol-pill {
+  padding: 2px 6px;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+}
+
+.st-pol-pill.is-reporting {
+  border: 1px solid rgba(230, 194, 196, 0.4);
+  color: var(--text-primary);
+}
+
+.station-card__foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-subtle);
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.station-provider-warn,
+.history-warn-strip,
+.ingestion-job-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: rgba(235, 190, 110, 0.12);
+  border: 1px solid rgba(235, 190, 110, 0.32);
+  color: #f3cc7a;
+  font-size: 12px;
+}
+
+.station-empty,
+.history-empty-state,
+.error-boundary-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  background: rgba(15, 31, 41, 0.5);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.history-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.history-pill-group {
+  display: inline-flex;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.h-pill {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 5px 10px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.h-pill.is-active {
+  background: rgba(230, 194, 196, 0.18);
+  color: var(--text-primary);
+}
+
+.history-date-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.history-date-inputs input {
+  background: rgba(15, 31, 41, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-primary);
+  padding: 4px 7px;
+  font-size: 11.5px;
+}
+
+.history-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.history-gap-note,
+.anomaly-applicability-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--text-subtle);
+}
+
+.weather-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.weather-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 11.5px;
+  color: var(--text-primary);
+}
+
+.avail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-primary);
+}
+
+.skeleton-card,
+.history-chart-skeleton {
+  min-height: 120px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.4s infinite;
+}
+
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.spin-icon {
+  animation: spinRotate 1s linear infinite;
+}
+
+@keyframes spinRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 960px) {
+  .station-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

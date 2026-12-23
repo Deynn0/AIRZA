@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from typing import Optional
+from typing import Any, Optional
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.processing.validation import normalize_timestamp
@@ -28,10 +28,17 @@ class NAQIBreakdown(BaseModel):
 class CurrentAirQualityResponse(BaseModel):
     success: bool = True
     source: str = "open-meteo"
+    selected_source: str = "open_meteo_gridded"
     location: dict
     time: Optional[str] = None
     pollutants: PollutantsSnapshot
-    naqi: NAQIBreakdown
+    additional_pollutants: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    naqi: Optional[NAQIBreakdown] = None
+    naqi_requirements_met: bool = True
+    station_distance_km: Optional[float] = None
+    station_info: Optional[dict[str, Any]] = None
+    data_freshness: str = "fresh"
+    data_quality_status: str = "valid"
 
 
 def _ensure_finite(value: Optional[float]) -> Optional[float]:

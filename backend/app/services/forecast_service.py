@@ -1,7 +1,10 @@
-from typing import Optional
+from typing import Any, Callable, Optional
 import httpx
 
-from app.engines.naqi import calculate_naqi
+from app.db.observation_repository import get_location_by_id
+from app.db.session import AsyncSessionLocal
+from app.engines.naqi import calculate_naqi, meets_cpcb_naqi_requirements
+from app.ml.inference.forecast_service import evaluate_external_forecast_sufficiency
 
 AIR_QUALITY_FORECAST_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
@@ -95,3 +98,57 @@ async def get_forecast(
         )
 
     return forecast
+
+
+async def get_location_forecast(
+    *,
+    latitude: Optional[float] = None,
+    longitude: Optional[float] = None,
+    location_id: Optional[int] = None,
+    hours: int = 24,
+    city: Optional[str] = None,
+    session_factory: Callable[..., Any] = AsyncSessionLocal,
+) -> dict[str, Any]:
+    """
+    Resolve location coordinates (from explicit coords or `location_id`) and
+    return hourly future forecast predictions strictly separated from historical observations.
+    """
+    resolved_city = city
+    if location_id is not None:
+        async with session_factory() as db:
+            loc = await get_location_by_id(db, location_id)
+        if loc is None:
+            raise ValueError(f"Location id={location_id} was not found.")
+        latitude = loc.latitude
+        longitude = loc.longitude
+        resolved_city = resolved_city or loc.city or loc.name
+
+    if latitude is None or longitude is None:
+        raise ValueError("Provide location_id or both latitude and longitude.")
+
+    hourly = await get_forecast(
+        latitude=latitude,
+        longitude=longitude,
+        hours=hours,
+        city=resolved_city,
+    )
+    sufficiency = evaluate_external_forecast_sufficiency(hourly)
+    return {
+        "success": True,
+        "message": "Air quality forecast generated successfully.",
+        "data_category": "forecast_prediction",
+        "source": "open_meteo_forecast",
+        "model_note": (
+            "Forecast predictions from Open-Meteo model grid; kept strictly "
+            "separate from historical ground-station and reanalysis observations."
+        ),
+        "external_forecast_sufficiency": sufficiency,
+        "location": {
+            "location_id": location_id,
+            "latitude": latitude,
+            "longitude": longitude,
+            "city": resolved_city,
+        },
+        "forecast_hours": hours,
+        "data": hourly,
+    }

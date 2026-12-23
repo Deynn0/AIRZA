@@ -8,6 +8,8 @@ interface AnomalyDetectionPanelProps {
   loading: boolean;
   spikeSimulated: boolean;
   onToggleSpike: () => void;
+  applicabilityStatus?: string;
+  applicabilityWarnings?: string[];
 }
 
 export const AnomalyDetectionPanel: React.FC<AnomalyDetectionPanelProps> = ({
@@ -16,6 +18,8 @@ export const AnomalyDetectionPanel: React.FC<AnomalyDetectionPanelProps> = ({
   loading,
   spikeSimulated,
   onToggleSpike,
+  applicabilityStatus,
+  applicabilityWarnings,
 }) => {
   const status = report?.current_status;
   const risk = status?.risk_level ?? 'Normal';
@@ -109,6 +113,14 @@ export const AnomalyDetectionPanel: React.FC<AnomalyDetectionPanelProps> = ({
               </span>
             ))}
           </div>
+          {applicabilityStatus && (
+            <p className="anomaly-applicability-note">
+              Model Applicability: <strong>{applicabilityStatus.replace(/_/g, ' ')}</strong>
+              {applicabilityWarnings && applicabilityWarnings.length > 0
+                ? ` — ${applicabilityWarnings[0]}`
+                : ''}
+            </p>
+          )}
         </div>
       )}
     </div>

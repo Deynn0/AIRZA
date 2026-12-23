@@ -8,17 +8,26 @@ import {
   Fan,
   Layers,
   AlertTriangle,
+  Radio,
 } from 'lucide-react';
 import {
   detectAirAnomalies,
+  fetchMlModelStatusApi,
+  fetchNearbyStationsApi,
   type AnomalyReport,
   type CityAirSnapshot,
+  type MlModelStatusResult,
+  type NearbyStationItem,
+  type NearbyStationsResult,
 } from '../lib/airQualityApi';
 import { getAqiCategory, type PollutantKey } from '../lib/naqi';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import { IndoorRoomSimulator } from './IndoorRoomSimulator';
 import { AirExplainerDemo } from './AirExplainerDemo';
 import { AnomalyDetectionPanel } from './AnomalyDetectionPanel';
+import { StationDiscoveryPanel } from './StationDiscoveryPanel';
+import { HistoricalDataPanel } from './HistoricalDataPanel';
+import { ErrorBoundary } from './ErrorBoundary';
 import type { SensitivityProfile } from './ProfileModal';
 
 interface CityBreakdownSectionProps {
@@ -27,20 +36,22 @@ interface CityBreakdownSectionProps {
   error: string | null;
   profile: SensitivityProfile;
   pinnedHourIdx: number | null;
+  selectedStationId?: string | null;
   onPinHour: (idx: number | null) => void;
   searchInputRef: React.RefObject<HTMLInputElement>;
   onSearchCity: (cityName: string) => Promise<void>;
   onSelectPreset: (cityId: string) => void;
+  onSelectStation?: (station: NearbyStationItem | null) => void;
 }
 
 const QUICK_CITIES = [
+  { id: 'query:Ahmedabad', label: 'Ahmedabad' },
+  { id: 'query:Maninagar, Ahmedabad', label: 'Maninagar' },
   { id: 'delhi', label: 'New Delhi' },
   { id: 'mumbai', label: 'Mumbai' },
   { id: 'bengaluru', label: 'Bengaluru' },
   { id: 'query:Pune', label: 'Pune' },
   { id: 'query:Hyderabad', label: 'Hyderabad' },
-  { id: 'query:Chennai', label: 'Chennai' },
-  { id: 'query:Jaipur', label: 'Jaipur' },
 ];
 
 const POLLUTANT_META: Array<{
@@ -94,7 +105,7 @@ const POLLUTANT_META: Array<{
   },
 ];
 
-type WorkbenchTab = 'pollutants' | 'timeline' | 'indoor';
+type WorkbenchTab = 'pollutants' | 'timeline' | 'indoor' | 'stations';
 
 export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
   snapshot,
@@ -102,16 +113,53 @@ export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
   error,
   profile,
   pinnedHourIdx,
+  selectedStationId = null,
   onPinHour,
   searchInputRef,
   onSearchCity,
   onSelectPreset,
+  onSelectStation,
 }) => {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('pollutants');
   const [anomalyReport, setAnomalyReport] = useState<AnomalyReport | null>(null);
   const [anomalyLoading, setAnomalyLoading] = useState(false);
   const [spikeSimulated, setSpikeSimulated] = useState(false);
+  const [stationsData, setStationsData] = useState<NearbyStationsResult | null>(null);
+  const [stationsLoading, setStationsLoading] = useState(false);
+  const [stationsError, setStationsError] = useState<string | null>(null);
+  const [mlStatus, setMlStatus] = useState<MlModelStatusResult | null>(null);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setStationsLoading(true);
+    setStationsError(null);
+    void fetchNearbyStationsApi(snapshot.latitude, snapshot.longitude, 25, 10, ctrl.signal)
+      .then((res) => {
+        if (!ctrl.signal.aborted) setStationsData(res);
+      })
+      .catch((err) => {
+        if (!ctrl.signal.aborted && (err as Error)?.name !== 'AbortError') {
+          setStationsError(err instanceof Error ? err.message : 'Unable to fetch nearby stations.');
+        }
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setStationsLoading(false);
+      });
+
+    void fetchMlModelStatusApi(
+      { city: snapshot.city, latitude: snapshot.latitude, longitude: snapshot.longitude },
+      ctrl.signal
+    )
+      .then((res) => {
+        if (!ctrl.signal.aborted) setMlStatus(res);
+      })
+      .catch(() => {
+        // Optional ML status badge
+      });
+
+    return () => ctrl.abort();
+  }, [snapshot.latitude, snapshot.longitude, snapshot.city]);
 
   useEffect(() => {
     let active = true;
@@ -252,6 +300,44 @@ export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
             <Fan size={15} />
             <span>3. Should I open windows?</span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'stations'}
+            className={`workbench-tab ${activeTab === 'stations' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('stations')}
+          >
+            <Radio size={15} />
+            <span>4. Stations &amp; History</span>
+          </button>
+        </div>
+
+        <div className="location-provenance-bar">
+          <span>
+            <MapPin size={12} /> {snapshot.latitude.toFixed(4)}°N, {snapshot.longitude.toFixed(4)}°E
+          </span>
+          <span>
+            Source:{' '}
+            <strong>
+              {snapshot.stationName
+                ? `${snapshot.stationName}${snapshot.stationDistanceKm != null ? ` (${snapshot.stationDistanceKm} km)` : ''}`
+                : snapshot.selectedSource === 'open_meteo_gridded'
+                  ? 'Open-Meteo Gridded Estimate'
+                  : snapshot.source === 'fallback'
+                    ? 'Cached Baseline'
+                    : 'Open-Meteo Live'}
+            </strong>
+          </span>
+          <span className={`prov-freshness is-${snapshot.dataFreshness ?? 'fresh'}`}>
+            {snapshot.dataFreshness === 'stale'
+              ? 'Stale Reading'
+              : snapshot.source === 'fallback'
+                ? 'Offline Baseline'
+                : 'Fresh Reading'}
+          </span>
+          {snapshot.naqiRequirementsMet === false && (
+            <span className="prov-naqi-warn">Partial station sensors (CPCB NAQI withheld)</span>
+          )}
         </div>
 
         {activeTab === 'pollutants' && (
@@ -352,6 +438,8 @@ export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
               loading={anomalyLoading}
               spikeSimulated={spikeSimulated}
               onToggleSpike={() => setSpikeSimulated((prev) => !prev)}
+              applicabilityStatus={mlStatus?.applicability_assessment?.applicability_status}
+              applicabilityWarnings={mlStatus?.applicability_assessment?.warnings}
             />
           </>
         )}
@@ -435,6 +523,24 @@ export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
 
         {activeTab === 'indoor' && (
           <IndoorRoomSimulator snapshot={snapshot} profile={profile} />
+        )}
+
+        {activeTab === 'stations' && (
+          <ErrorBoundary>
+            <StationDiscoveryPanel
+              data={stationsData}
+              loading={stationsLoading}
+              error={stationsError}
+              selectedStationId={selectedStationId}
+              onSelectStation={(st) => onSelectStation?.(st)}
+            />
+            <HistoricalDataPanel
+              city={snapshot.city}
+              state={snapshot.state}
+              latitude={snapshot.latitude}
+              longitude={snapshot.longitude}
+            />
+          </ErrorBoundary>
         )}
       </div>
     </section>

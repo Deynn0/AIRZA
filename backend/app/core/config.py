@@ -107,7 +107,7 @@ class Settings:
     station_max_radius_km: float = 100.0
     station_stale_threshold_hours: float = 24.0
     station_latest_fetch_cap: int = 10
-    station_provider_timeout_seconds: float = 12.0
+    station_provider_timeout_seconds: float = 5.0
 
     cache_coordinate_match_km: float = 5.0
     cache_current_freshness_minutes: int = 30

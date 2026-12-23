@@ -111,8 +111,22 @@ export const AirWindowCard: React.FC<AirWindowCardProps> = ({
           >
             <Search size={12} />
           </button>
-          <span className={`live-pill ${snapshot.source === 'live' ? 'is-live' : ''}`}>
-            {loading ? 'Syncing' : snapshot.source === 'live' ? 'Live' : 'Baseline'}
+          <span
+            className={`live-pill ${
+              snapshot.source === 'live' && snapshot.dataFreshness !== 'stale'
+                ? 'is-live'
+                : ''
+            }`}
+          >
+            {loading
+              ? 'Syncing'
+              : snapshot.dataFreshness === 'stale'
+                ? 'Stale'
+                : snapshot.source === 'live'
+                  ? snapshot.selectedSource === 'ground_station'
+                    ? 'Station'
+                    : 'Live'
+                  : 'Baseline'}
           </span>
         </div>
       </div>

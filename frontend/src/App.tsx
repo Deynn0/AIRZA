@@ -11,6 +11,7 @@ import {
 import { NaqiGuidanceSection } from './components/NaqiGuidanceSection';
 import { LogDrawer } from './components/LogDrawer';
 import { CitySearchModal } from './components/CitySearchModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   ProfileModal,
   SENSITIVITY_PROFILES,
@@ -22,6 +23,7 @@ import {
   geocodeCity,
   getFallbackSnapshot,
   type CityAirSnapshot,
+  type NearbyStationItem,
 } from './lib/airQualityApi';
 import './App.css';
 
@@ -30,6 +32,7 @@ export function App() {
   const [snapshot, setSnapshot] = useState<CityAirSnapshot>(() =>
     getFallbackSnapshot('bengaluru')
   );
+  const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [pinnedHourIdx, setPinnedHourIdx] = useState<number | null>(null);
@@ -41,6 +44,14 @@ export function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const locationAbortRef = useRef<AbortController | null>(null);
+
+  const beginLocationRequest = () => {
+    locationAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    locationAbortRef.current = ctrl;
+    return ctrl.signal;
+  };
 
   const activeProfile =
     SENSITIVITY_PROFILES.find((p) => p.id === profileId) ?? SENSITIVITY_PROFILES[0];
@@ -53,19 +64,25 @@ export function App() {
   };
 
   const loadPresetCity = async (cityId: string) => {
+    const signal = beginLocationRequest();
     const preset = PRESET_CITIES.find((c) => c.id === cityId) ?? PRESET_CITIES[2];
     setActiveCityId(preset.id);
+    setSelectedStationId(null);
     setPinnedHourIdx(null);
     setError(null);
     setSnapshot(getFallbackSnapshot(preset.id));
     setLoading(true);
     try {
-      const live = await fetchLiveAirQuality(preset);
-      setSnapshot(live);
+      const live = await fetchLiveAirQuality(preset, { signal });
+      if (!signal.aborted) {
+        setSnapshot(live);
+      }
     } catch {
       // Keep fallback snapshot silently if offline
     } finally {
-      setLoading(false);
+      if (!signal.aborted) {
+        setLoading(false);
+      }
     }
   };
 
@@ -95,30 +112,73 @@ export function App() {
     latitude: number;
     longitude: number;
   }) => {
+    const signal = beginLocationRequest();
     setLoading(true);
     setError(null);
+    setSelectedStationId(null);
     try {
       const customId = `custom:${geo.city.toLowerCase()}`;
       setActiveCityId(customId);
       setPinnedHourIdx(null);
-      const live = await fetchLiveAirQuality({
-        id: customId,
-        city: geo.city,
-        state: geo.state,
-        country: geo.country,
-        latitude: geo.latitude,
-        longitude: geo.longitude,
-      });
-      setSnapshot(live);
-      showToast(`Loaded live NAQI for ${live.city}`);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to fetch live air quality for that location.'
+      const live = await fetchLiveAirQuality(
+        {
+          id: customId,
+          city: geo.city,
+          state: geo.state,
+          country: geo.country,
+          latitude: geo.latitude,
+          longitude: geo.longitude,
+        },
+        { signal }
       );
+      if (!signal.aborted) {
+        setSnapshot(live);
+        showToast(`Loaded NAQI for ${live.city}`);
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to fetch live air quality for that location.'
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!signal.aborted) {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleSelectStation = async (station: NearbyStationItem | null) => {
+    const signal = beginLocationRequest();
+    const nextId = station ? station.station_id : null;
+    setSelectedStationId(nextId);
+    setLoading(true);
+    try {
+      const live = await fetchLiveAirQuality(
+        {
+          id: snapshot.id,
+          city: snapshot.city,
+          state: snapshot.state,
+          country: snapshot.country,
+          latitude: snapshot.latitude,
+          longitude: snapshot.longitude,
+        },
+        { stationId: nextId ?? undefined, signal }
+      );
+      if (!signal.aborted) {
+        setSnapshot(live);
+        if (station) showToast(`Switched to ${station.station_name}`);
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setError('Unable to load readings for selected monitoring station.');
+      }
+    } finally {
+      if (!signal.aborted) {
+        setLoading(false);
+      }
     }
   };
 
@@ -239,17 +299,21 @@ export function App() {
           </div>
         </section>
 
-        <CityBreakdownSection
-          snapshot={snapshot}
-          loading={loading}
-          error={error}
-          profile={activeProfile}
-          pinnedHourIdx={pinnedHourIdx}
-          onPinHour={setPinnedHourIdx}
-          searchInputRef={searchInputRef}
-          onSearchCity={handleSearchCity}
-          onSelectPreset={(id) => void loadPresetCity(id)}
-        />
+        <ErrorBoundary>
+          <CityBreakdownSection
+            snapshot={snapshot}
+            loading={loading}
+            error={error}
+            profile={activeProfile}
+            pinnedHourIdx={pinnedHourIdx}
+            selectedStationId={selectedStationId}
+            onPinHour={setPinnedHourIdx}
+            searchInputRef={searchInputRef}
+            onSearchCity={handleSearchCity}
+            onSelectPreset={(id) => void loadPresetCity(id)}
+            onSelectStation={(st) => void handleSelectStation(st)}
+          />
+        </ErrorBoundary>
 
         <ExposureImpactSection
           snapshot={snapshot}

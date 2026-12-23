@@ -32,6 +32,151 @@ export interface CityAirSnapshot {
   summary: string;
   source: 'live' | 'fallback';
   updatedAt: string;
+  selectedSource?: string;
+  stationName?: string;
+  stationDistanceKm?: number | null;
+  dataFreshness?: 'fresh' | 'stale' | 'fallback';
+  dataQualityStatus?: string;
+  naqiRequirementsMet?: boolean;
+  additionalPollutants?: Record<string, { value: number; unit: string; observed_at?: string }>;
+}
+
+export interface NearbyStationItem {
+  station_id: string;
+  provider_station_id: string;
+  station_name: string;
+  provider: string;
+  upstream_provider?: string | null;
+  owner?: string | null;
+  source_type: string;
+  latitude: number;
+  longitude: number;
+  distance_km: number;
+  city?: string | null;
+  state?: string | null;
+  is_monitor?: boolean | null;
+  is_mobile?: boolean | null;
+  available_pollutants: string[];
+  sensors_count: number;
+  reporting_pollutants: string[];
+  latest_measurements: Record<
+    string,
+    { pollutant: string; value: number | null; unit: string; observed_at?: string | null }
+  >;
+  latest_measurement_at?: string | null;
+  metadata_last_seen_at?: string | null;
+  measurement_age_hours?: number | null;
+  data_availability_status: string;
+  is_reporting_usable_data: boolean;
+  coverage_ratio: number;
+}
+
+export interface NearbyStationsResult {
+  search_coordinates: { latitude: number; longitude: number };
+  radius_km: number;
+  total_stations: number;
+  usable_stations_count: number;
+  providers: Array<{
+    provider: string;
+    status: string;
+    stations_within_radius: number;
+    message: string;
+  }>;
+  stations: NearbyStationItem[];
+  data_quality_notice: string;
+}
+
+export interface DataAvailabilityReport {
+  location_id?: number | null;
+  location_name?: string | null;
+  data_type: 'ground_station' | 'gridded_modelled' | 'forecast';
+  cache_policy: 'historical' | 'current' | 'forecast';
+  cache_status: 'complete_hit' | 'partial_hit' | 'cache_miss' | 'stale';
+  data_freshness: 'fresh' | 'stale' | 'missing';
+  latest_observation_age_minutes?: number | null;
+  available_date_ranges: Array<{ start: string; end: string }>;
+  missing_date_ranges: Array<{ start: string; end: string }>;
+  available_pollutants: string[];
+  missing_pollutants: string[];
+  record_counts: Record<string, number>;
+  notes: string[];
+}
+
+export interface HistoricalSeriesPoint {
+  timestamp: string;
+  pollutant: string;
+  value: number;
+  unit: string;
+  min_value: number;
+  max_value: number;
+  sample_count: number;
+  provider: string;
+  observation_category: string;
+  station_id?: number | null;
+  station_name?: string | null;
+}
+
+export interface HistoricalAirQualityResult {
+  location_id?: number | null;
+  location_name?: string | null;
+  start_date: string;
+  end_date: string;
+  data_type: 'ground_station' | 'gridded_modelled';
+  aggregation: 'raw' | 'hourly' | 'daily';
+  cache_decision: string;
+  is_stale_or_partial: boolean;
+  warnings: string[];
+  pagination: { page: number; page_size: number; total_records: number; total_pages: number };
+  availability: Partial<DataAvailabilityReport>;
+  data: HistoricalSeriesPoint[];
+}
+
+export interface WeatherHistoryPoint {
+  timestamp: string;
+  temperature_2m?: number | null;
+  relative_humidity_2m?: number | null;
+  wind_speed_10m?: number | null;
+  wind_direction_10m?: number | null;
+  precipitation?: number | null;
+  wind_speed_unit: string;
+  source: string;
+}
+
+export interface WeatherHistoryResult {
+  data_source: string;
+  is_stale_or_partial: boolean;
+  warnings: string[];
+  data: WeatherHistoryPoint[];
+}
+
+export interface MlModelStatusResult {
+  anomaly_model: {
+    model_name: string;
+    version?: string | null;
+    model_status: string;
+    training_geography: string;
+    features: string[];
+  };
+  applicability_assessment?: {
+    is_applicable: boolean;
+    applicability_status: string;
+    geography_validated: boolean;
+    distance_from_training_center_km?: number | null;
+    warnings: string[];
+  } | null;
+}
+
+export interface IngestionJobStatusResult {
+  job_id: string;
+  status: string;
+  total_records_upserted: number;
+  providers: Array<{
+    provider: string;
+    fetch_status: string;
+    records_upserted: number;
+    error_message?: string | null;
+  }>;
+  message: string;
 }
 
 export interface AnomalyStatus {
@@ -453,20 +598,28 @@ export async function geocodeCity(query: string): Promise<{
   };
 }
 
-async function fetchBackendAirQuality(loc: {
-  id: string;
-  city: string;
-  state: string;
-  country?: string;
-  latitude: number;
-  longitude: number;
-}): Promise<CityAirSnapshot | null> {
+async function fetchBackendAirQuality(
+  loc: {
+    id: string;
+    city: string;
+    state: string;
+    country?: string;
+    latitude: number;
+    longitude: number;
+  },
+  options?: { stationId?: string; signal?: AbortSignal }
+): Promise<CityAirSnapshot | null> {
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3500);
+    const onExternalAbort = () => controller.abort();
+    options?.signal?.addEventListener('abort', onExternalAbort, { once: true });
+    const timer = window.setTimeout(() => controller.abort(), 9000);
+    const stationQuery = options?.stationId
+      ? `&station_id=${encodeURIComponent(options.stationId)}`
+      : '';
     const [curRes, fcRes] = await Promise.all([
       fetch(
-        `/api/v1/air-quality/current?latitude=${loc.latitude}&longitude=${loc.longitude}&city=${encodeURIComponent(loc.city)}`,
+        `/api/v1/air-quality/current?latitude=${loc.latitude}&longitude=${loc.longitude}&city=${encodeURIComponent(loc.city)}${stationQuery}`,
         { signal: controller.signal }
       ),
       fetch(
@@ -475,6 +628,7 @@ async function fetchBackendAirQuality(loc: {
       ),
     ]);
     window.clearTimeout(timer);
+    options?.signal?.removeEventListener('abort', onExternalAbort);
 
     if (!curRes.ok || !fcRes.ok) return null;
     const curJson = await curRes.json();
@@ -490,7 +644,16 @@ async function fetchBackendAirQuality(loc: {
       SO2: typeof p.sulphur_dioxide === 'number' ? Math.round(p.sulphur_dioxide) : undefined,
     };
 
-    const naqi = calculateNaqi(pollutants);
+    const naqi =
+      curJson.naqi && typeof curJson.naqi.aqi === 'number'
+        ? {
+            aqi: curJson.naqi.aqi,
+            category: curJson.naqi.category,
+            dominantPollutant: curJson.naqi.dominant_pollutant,
+            healthMessage: curJson.naqi.health_message,
+            pollutantIndices: curJson.naqi.pollutant_indices ?? {},
+          }
+        : calculateNaqi(pollutants);
     const forecastList: Array<{
       time: string;
       pollutants: {
@@ -540,23 +703,36 @@ async function fetchBackendAirQuality(loc: {
       hourly,
       bestWindow,
       summary: composeSummary(loc.city, loc.state, naqi.aqi, bestWindow.timeLabel),
-      source: 'live',
+      source: curJson.data_freshness === 'stale' ? 'fallback' : 'live',
       updatedAt: curJson.time ? String(curJson.time).replace('T', ' ') : 'Live',
+      selectedSource: curJson.selected_source ?? curJson.source,
+      stationName: curJson.station_info?.station_name,
+      stationDistanceKm: curJson.station_distance_km ?? null,
+      dataFreshness: curJson.data_freshness === 'stale' ? 'stale' : 'fresh',
+      dataQualityStatus: curJson.data_quality_status,
+      naqiRequirementsMet: curJson.naqi_requirements_met ?? true,
+      additionalPollutants: curJson.additional_pollutants ?? {},
     };
-  } catch {
+  } catch (err) {
+    if ((err as Error)?.name === 'AbortError' && options?.signal?.aborted) {
+      throw err;
+    }
     return null;
   }
 }
 
-export async function fetchLiveAirQuality(loc: {
-  id: string;
-  city: string;
-  state: string;
-  country?: string;
-  latitude: number;
-  longitude: number;
-}): Promise<CityAirSnapshot> {
-  const viaBackend = await fetchBackendAirQuality(loc);
+export async function fetchLiveAirQuality(
+  loc: {
+    id: string;
+    city: string;
+    state: string;
+    country?: string;
+    latitude: number;
+    longitude: number;
+  },
+  options?: { stationId?: string; signal?: AbortSignal }
+): Promise<CityAirSnapshot> {
+  const viaBackend = await fetchBackendAirQuality(loc, options);
   if (viaBackend) return viaBackend;
 
   const url = new URL('https://air-quality-api.open-meteo.com/v1/air-quality');
@@ -573,7 +749,7 @@ export async function fetchLiveAirQuality(loc: {
   url.searchParams.set('forecast_days', '1');
   url.searchParams.set('timezone', 'auto');
 
-  const res = await fetch(url.toString());
+  const res = await fetch(url.toString(), { signal: options?.signal });
   if (!res.ok) throw new Error('Air quality feed unavailable');
   const data = await res.json();
   const current = data.current;
@@ -904,4 +1080,157 @@ export async function recommendPurifiersApi(params: {
       ],
     };
   }
+}
+
+export async function fetchNearbyStationsApi(
+  latitude: number,
+  longitude: number,
+  radiusKm: number = 25,
+  limit: number = 10,
+  signal?: AbortSignal
+): Promise<NearbyStationsResult> {
+  const res = await fetch(
+    `/api/v1/location/nearby-stations?latitude=${latitude}&longitude=${longitude}&radius_km=${radiusKm}&limit=${limit}&include_latest=true`,
+    { signal }
+  );
+  if (!res.ok) throw new Error(`Station discovery failed (${res.status})`);
+  return res.json();
+}
+
+export async function fetchDataAvailabilityApi(
+  params: {
+    latitude: number;
+    longitude: number;
+    start_date: string;
+    end_date: string;
+    pollutants?: string[];
+    data_type?: 'ground_station' | 'gridded_modelled' | 'forecast';
+  },
+  signal?: AbortSignal
+): Promise<DataAvailabilityReport> {
+  const qs = new URLSearchParams({
+    latitude: String(params.latitude),
+    longitude: String(params.longitude),
+    start_date: params.start_date,
+    end_date: params.end_date,
+    data_type: params.data_type ?? 'ground_station',
+  });
+  if (params.pollutants?.length) {
+    qs.set('pollutants', params.pollutants.join(','));
+  }
+  const res = await fetch(`/api/v1/data-availability?${qs.toString()}`, { signal });
+  if (!res.ok) throw new Error(`Data availability check failed (${res.status})`);
+  return res.json();
+}
+
+export async function ensureDataAvailabilityApi(
+  payload: {
+    latitude: number;
+    longitude: number;
+    location_name?: string;
+    state?: string;
+    start_date: string;
+    end_date: string;
+    pollutants?: string[];
+    data_type?: 'ground_station' | 'gridded_modelled';
+    run_in_background?: boolean;
+  },
+  signal?: AbortSignal
+): Promise<{
+  cache_decision: string;
+  is_stale_or_partial: boolean;
+  triggered_job_ids: string[];
+  provider_warnings: string[];
+  availability: DataAvailabilityReport;
+}> {
+  const res = await fetch('/api/v1/data-availability/ensure', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!res.ok) throw new Error(`Data ensure failed (${res.status})`);
+  return res.json();
+}
+
+export async function fetchIngestionJobStatusApi(
+  jobId: string,
+  signal?: AbortSignal
+): Promise<IngestionJobStatusResult> {
+  const res = await fetch(`/api/v1/ingestion/${encodeURIComponent(jobId)}`, { signal });
+  if (!res.ok) throw new Error(`Ingestion job lookup failed (${res.status})`);
+  return res.json();
+}
+
+export async function fetchHistoricalAirQualityApi(
+  params: {
+    latitude: number;
+    longitude: number;
+    start_date: string;
+    end_date: string;
+    pollutants?: string[];
+    data_type?: 'ground_station' | 'gridded_modelled';
+    aggregation?: 'raw' | 'hourly' | 'daily';
+    ensure_fresh?: boolean;
+  },
+  signal?: AbortSignal
+): Promise<HistoricalAirQualityResult> {
+  const qs = new URLSearchParams({
+    latitude: String(params.latitude),
+    longitude: String(params.longitude),
+    start_date: params.start_date,
+    end_date: params.end_date,
+    data_type: params.data_type ?? 'ground_station',
+    aggregation: params.aggregation ?? 'hourly',
+    ensure_fresh: String(params.ensure_fresh ?? false),
+  });
+  if (params.pollutants?.length) {
+    qs.set('pollutants', params.pollutants.join(','));
+  }
+  const res = await fetch(`/api/v1/air-quality/history?${qs.toString()}`, { signal });
+  if (!res.ok) throw new Error(`Historical air quality failed (${res.status})`);
+  return res.json();
+}
+
+export async function fetchHistoricalWeatherApi(
+  params: {
+    latitude: number;
+    longitude: number;
+    start_date: string;
+    end_date: string;
+    aggregation?: 'hourly' | 'daily';
+    ensure_fresh?: boolean;
+  },
+  signal?: AbortSignal
+): Promise<WeatherHistoryResult> {
+  const qs = new URLSearchParams({
+    latitude: String(params.latitude),
+    longitude: String(params.longitude),
+    start_date: params.start_date,
+    end_date: params.end_date,
+    aggregation: params.aggregation ?? 'daily',
+    ensure_fresh: String(params.ensure_fresh ?? true),
+  });
+  const res = await fetch(`/api/v1/weather/history?${qs.toString()}`, { signal });
+  if (!res.ok) throw new Error(`Historical weather failed (${res.status})`);
+  return res.json();
+}
+
+export async function fetchMlModelStatusApi(
+  params: {
+    city?: string;
+    latitude?: number;
+    longitude?: number;
+    pollutants?: string[];
+  },
+  signal?: AbortSignal
+): Promise<MlModelStatusResult> {
+  const qs = new URLSearchParams();
+  if (params.city) qs.set('city', params.city);
+  if (params.latitude !== undefined) qs.set('latitude', String(params.latitude));
+  if (params.longitude !== undefined) qs.set('longitude', String(params.longitude));
+  if (params.pollutants?.length) qs.set('pollutants', params.pollutants.join(','));
+  const res = await fetch(`/api/v1/ml/model-status?${qs.toString()}`, { signal });
+  if (!res.ok) throw new Error(`ML model status failed (${res.status})`);
+  return res.json();
 }

@@ -85,6 +85,12 @@ async def trigger_historical_ingestion(
     summary="Check status and coverage report of a historical ingestion job",
     responses={404: {"description": "Ingestion job not found"}},
 )
+@router.get(
+    "/{job_id}",
+    response_model=IngestionJobResponse,
+    summary="Check status and coverage report of an ingestion job",
+    responses={404: {"description": "Ingestion job not found"}},
+)
 async def get_ingestion_job_status(job_id: str):
     result = await get_historical_ingestion_status(
         job_id=job_id,

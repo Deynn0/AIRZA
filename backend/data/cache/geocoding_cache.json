@@ -261,5 +261,75 @@
       "provider": "nominatim",
       "relevance_score": 100.0
     }
+  },
+  "reverse:26.916:70.908": {
+    "expires_at": 1798098794.0487466,
+    "payload": {
+      "name": "Amar Sagar",
+      "display_name": "Amar Sagar, Jaisalmer Tehsil, Jaisalmer, Rajasthan, 345001, India",
+      "city": "Amar Sagar",
+      "district": "Jaisalmer",
+      "state": "Rajasthan",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 26.9157,
+      "longitude": 70.9083,
+      "location_type": "village",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "search:IN:maninagar|ahmedabad:1": {
+    "expires_at": 1798098823.49735,
+    "payload": [
+      {
+        "name": "Maninagar",
+        "display_name": "Maninagar, Maninagar Taluka, Ahmedabad, Gujarat, 380008, India",
+        "city": null,
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 22.997713,
+        "longitude": 72.606717,
+        "location_type": "suburb",
+        "provider": "nominatim",
+        "relevance_score": 139.76
+      }
+    ]
+  },
+  "reverse:22.998:72.607": {
+    "expires_at": 1798098938.8762455,
+    "payload": {
+      "name": "Maninagar",
+      "display_name": "Maninagar, Maninagar Taluka, Ahmedabad, Gujarat, 380008, India",
+      "city": null,
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 22.997713,
+      "longitude": 72.606717,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "reverse:12.972:77.595": {
+    "expires_at": 1798099055.30861,
+    "payload": {
+      "name": "Ashokanagar",
+      "display_name": "Ashokanagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, India",
+      "city": "Bengaluru",
+      "district": "Bengaluru Urban",
+      "state": "Karnataka",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 12.9716,
+      "longitude": 77.5946,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
   }
 }

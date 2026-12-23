@@ -245,3 +245,16 @@ def calculate_naqi(
         health_message=health_message,
         pollutant_indices=pollutant_indices,
     )
+
+
+def meets_cpcb_naqi_requirements(pollutant_data: dict) -> bool:
+    """
+    CPCB Indian NAQI standard requires readings for at least 3 pollutants,
+    with at least one being PM2.5 or PM10.
+    """
+    valid = {
+        k: v
+        for k, v in (pollutant_data or {}).items()
+        if v is not None and k in AQI_BREAKPOINTS
+    }
+    return len(valid) >= 3 and ("PM2.5" in valid or "PM10" in valid)

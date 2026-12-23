@@ -771,3 +771,23 @@ async def find_active_ingestion_jobs(
     stmt = stmt.order_by(IngestionMetadata.created_at.desc())
     res = await db.execute(stmt)
     return list(res.scalars().all())
+
+
+async def query_weather_observations(
+    db: AsyncSession,
+    *,
+    location_id: int,
+    start_dt_utc: datetime,
+    end_dt_utc: datetime,
+    station_id: Optional[int] = None,
+) -> list[WeatherObservation]:
+    stmt = select(WeatherObservation).where(
+        WeatherObservation.location_id == location_id,
+        WeatherObservation.observed_at >= _ensure_utc(start_dt_utc),
+        WeatherObservation.observed_at <= _ensure_utc(end_dt_utc),
+    )
+    if station_id is not None:
+        stmt = stmt.where(WeatherObservation.station_id == station_id)
+    stmt = stmt.order_by(WeatherObservation.observed_at.asc())
+    res = await db.execute(stmt)
+    return list(res.scalars().all())

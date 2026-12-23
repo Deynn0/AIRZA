@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Any, Optional
+from datetime import date, datetime, timezone
+from typing import Any, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
-from app.db.session import get_db
+from app.db.session import AsyncSessionLocal, get_db
 from app.ml.inference.anomaly_service import anomaly_detection_service
 from app.ml.model_registry import ModelArtifactUnavailableError
 from app.schemas.air_quality import (
@@ -16,8 +16,9 @@ from app.schemas.air_quality import (
     AnomalyWeatherOutput,
     CurrentAirQualityResponse,
 )
-from app.services.air_quality_service import get_air_quality
-from app.services.geocoding_service import get_coordinates
+from app.schemas.location_apis import HistoricalAirQualityResponse
+from app.services.air_quality_history_service import get_historical_air_quality
+from app.services.air_quality_service import get_location_current_air_quality
 
 logger = get_logger(__name__)
 
@@ -25,6 +26,11 @@ router = APIRouter(
     prefix="/air-quality",
     tags=["Air Quality"],
 )
+
+
+def get_session_factory():
+    """Overridable session factory for location-aware AQ endpoints."""
+    return AsyncSessionLocal
 
 
 def _to_service_record(
@@ -68,63 +74,109 @@ async def get_current_air_quality(
     longitude: Optional[float] = Query(None, ge=-180, le=180),
     city: Optional[str] = Query(None, min_length=2, max_length=100),
     country_code: str = Query("IN", min_length=2, max_length=2),
+    location_id: Optional[int] = Query(None, ge=1),
+    station_id: Optional[str] = Query(None, max_length=120),
 ):
     """
-    Get current air quality readings (PM2.5, PM10, gases) and Indian NAQI
-    from the external Open-Meteo API. Accepts either (latitude, longitude)
-    or a city name.
+    Get current air quality readings and Indian CPCB NAQI (when criteria are
+    satisfied) using an explicit source-selection policy: live multi-pollutant
+    ground monitoring station first, then Open-Meteo gridded estimate, then
+    cached fallback.
     """
     try:
-        resolved_city = city
-        resolved_state = None
-        resolved_country = None
-
-        if latitude is None or longitude is None:
-            if not city:
-                raise ValueError("Provide either latitude & longitude or a city name.")
-            geo = await get_coordinates(city=city, country_code=country_code)
-            latitude = geo["latitude"]
-            longitude = geo["longitude"]
-            resolved_city = geo["city"]
-            resolved_state = geo.get("state")
-            resolved_country = geo.get("country")
-
-        data = await get_air_quality(latitude=latitude, longitude=longitude)
-
-        return {
-            "success": True,
-            "source": "open-meteo",
-            "location": {
-                "latitude": latitude,
-                "longitude": longitude,
-                "city": resolved_city,
-                "state": resolved_state,
-                "country": resolved_country,
-            },
-            "time": data["time"],
-            "pollutants": {
-                "pm25": data["pm25"],
-                "pm10": data["pm10"],
-                "nitrogen_dioxide": data["nitrogen_dioxide"],
-                "ozone": data["ozone"],
-                "carbon_monoxide": data["carbon_monoxide"],
-                "carbon_monoxide_mg": data["carbon_monoxide_mg"],
-                "sulphur_dioxide": data["sulphur_dioxide"],
-            },
-            "naqi": data["naqi"],
-        }
+        return await get_location_current_air_quality(
+            latitude=latitude,
+            longitude=longitude,
+            city=city,
+            country_code=country_code,
+            location_id=location_id,
+            station_id=station_id,
+            session_factory=get_session_factory(),
+        )
     except HTTPException:
         raise
     except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=str(exc),
+        msg = str(exc)
+        code = (
+            status.HTTP_404_NOT_FOUND
+            if "not found" in msg.lower()
+            else status.HTTP_422_UNPROCESSABLE_CONTENT
         )
+        raise HTTPException(status_code=code, detail=msg)
     except Exception as exc:
         logger.exception("Current air quality fetch failed: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Unable to fetch current air quality data.",
+        )
+
+
+@router.get(
+    "/history",
+    response_model=HistoricalAirQualityResponse,
+    summary="Retrieve normalized historical air-quality time series",
+    responses={
+        404: {"description": "Referenced location not found"},
+        422: {"description": "Invalid date range or query parameters"},
+    },
+)
+async def get_air_quality_history(
+    location_id: Optional[int] = Query(None, ge=1),
+    latitude: Optional[float] = Query(None, ge=-90, le=90),
+    longitude: Optional[float] = Query(None, ge=-180, le=180),
+    start_date: date = Query(...),
+    end_date: date = Query(...),
+    pollutants: Optional[str] = Query(
+        None, description="Comma-separated pollutants e.g. 'PM2.5,PM10,NO2'"
+    ),
+    station_id: Optional[int] = Query(None, ge=1),
+    preferred_source: Optional[str] = Query(None),
+    data_type: Literal["ground_station", "gridded_modelled"] = Query("ground_station"),
+    aggregation: Literal["raw", "hourly", "daily"] = Query("hourly"),
+    ensure_fresh: bool = Query(True),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(200, ge=1, le=1000),
+):
+    """
+    Retrieve historical pollution time-series records using Phase 5 cache-first
+    availability checking and selective backfill, supporting raw, hourly, and
+    daily aggregation without fabricating missing readings.
+    """
+    pol_list = (
+        [p.strip() for p in pollutants.split(",") if p.strip()]
+        if pollutants
+        else None
+    )
+    try:
+        return await get_historical_air_quality(
+            location_id=location_id,
+            latitude=latitude,
+            longitude=longitude,
+            start_date=start_date.isoformat(),
+            end_date=end_date.isoformat(),
+            pollutants=pol_list,
+            station_id=station_id,
+            preferred_source=preferred_source,
+            data_type=data_type,
+            aggregation=aggregation,
+            ensure_fresh=ensure_fresh,
+            page=page,
+            page_size=page_size,
+            session_factory=get_session_factory(),
+        )
+    except ValueError as exc:
+        msg = str(exc)
+        code = (
+            status.HTTP_404_NOT_FOUND
+            if "not found" in msg.lower()
+            else status.HTTP_422_UNPROCESSABLE_CONTENT
+        )
+        raise HTTPException(status_code=code, detail=msg)
+    except Exception as exc:
+        logger.exception("Historical air quality query failed: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to retrieve historical air quality data.",
         )
 
 

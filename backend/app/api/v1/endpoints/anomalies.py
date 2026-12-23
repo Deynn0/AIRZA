@@ -18,7 +18,12 @@ from app.db.anomaly_repository import (
 from app.db.session import get_db
 from app.ingestion.weather_client import fetch_live_weather_for_location
 from app.ml.inference.anomaly_service import anomaly_detection_service
-from app.ml.model_registry import ModelArtifactUnavailableError
+from app.ml.model_registry import (
+    ANOMALY_ARTIFACT_PATH,
+    ModelArtifactUnavailableError,
+    evaluate_model_applicability,
+    load_anomaly_bundle,
+)
 from app.processing.cleaning import align_weather_to_pollution_records
 from app.processing.validation import normalize_timestamp
 from app.schemas.air_quality import (
@@ -26,6 +31,10 @@ from app.schemas.air_quality import (
     AnomalyVerificationResponse,
 )
 from app.services.air_quality_service import get_air_quality
+from app.services.location_ml_service import (
+    run_location_historical_anomaly_detection,
+    run_physical_consistency_checks,
+)
 
 logger = get_logger(__name__)
 
@@ -63,6 +72,16 @@ class AnomalyDetectRequest(BaseModel):
     hourly: list[AirReadingInput] = Field(default_factory=list)
     past_hours: list[AirReadingInput] = Field(default_factory=list)
     persist: bool = True
+    # Optional location-aware PostgreSQL historical detection parameters
+    use_historical_db: bool = False
+    location_id: Optional[int] = Field(default=None, ge=1)
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
+    city: Optional[str] = Field(default=None, max_length=120)
+    station_id: Optional[int] = Field(default=None, ge=1)
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    data_type: str = "ground_station"
 
 
 @router.post("/detect")
@@ -71,10 +90,30 @@ async def detect_air_anomalies(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Run the AIRZA Isolation Forest anomaly detector on provided current,
-    trailing historical, and/or hourly air quality + weather readings.
+    Run the AIRZA Isolation Forest anomaly detector on provided readings OR
+    stored PostgreSQL location/station historical observations, reporting
+    location model applicability alongside ML scores and physical checks.
     """
     try:
+        if payload.use_historical_db and payload.current is None and not payload.hourly:
+            if not payload.start_date or not payload.end_date:
+                raise ValueError(
+                    "start_date and end_date (YYYY-MM-DD) are required when use_historical_db=true."
+                )
+            hist_res = await run_location_historical_anomaly_detection(
+                db,
+                location_id=payload.location_id,
+                latitude=payload.latitude,
+                longitude=payload.longitude,
+                city=payload.city,
+                station_id=payload.station_id,
+                start_date=payload.start_date,
+                end_date=payload.end_date,
+                data_type=payload.data_type,
+                persist=payload.persist,
+            )
+            return {"success": True, "data": hist_res}
+
         current_dict: Optional[dict[str, Any]] = (
             payload.current.model_dump() if payload.current else None
         )
@@ -95,6 +134,26 @@ async def detect_air_anomalies(
                 result["stored_record_ids"] = saved_ids
             except Exception as db_exc:
                 logger.warning("DB persistence skipped in /anomalies/detect: %s", db_exc)
+
+        # Attach applicability & physical consistency separation without failing on inline metadata omissions
+        sample_rec = current_dict or (hourly_list[0] if hourly_list else {})
+        phys_flags = run_physical_consistency_checks(
+            hourly_list if hourly_list else ([current_dict] if current_dict else [])
+        )
+        result["physical_consistency_checks"] = {
+            "flags_count": len(phys_flags),
+            "flags": phys_flags[:20],
+        }
+        try:
+            bundle = load_anomaly_bundle(ANOMALY_ARTIFACT_PATH)
+            result["model_applicability"] = evaluate_model_applicability(
+                bundle,
+                city=payload.city or sample_rec.get("city"),
+                latitude=payload.latitude or sample_rec.get("latitude"),
+                longitude=payload.longitude or sample_rec.get("longitude"),
+            )
+        except ModelArtifactUnavailableError:
+            pass
         return {"success": True, "data": result}
     except ModelArtifactUnavailableError as exc:
         logger.error("Model unavailable in /anomalies/detect: %s", exc)
