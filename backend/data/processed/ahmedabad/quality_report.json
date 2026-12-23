@@ -1,0 +1,101 @@
+{
+  "city": "Ahmedabad",
+  "state": "Gujarat",
+  "slug": "ahmedabad",
+  "processed_at_utc": "2026-12-23T06:21:55.271881+00:00",
+  "raw_files": [
+    "C:\\Users\\Admin\\AIRZA\\backend\\data\\raw\\ahmedabad\\openaq_20261223T061935Z.csv",
+    "C:\\Users\\Admin\\AIRZA\\backend\\data\\raw\\ahmedabad\\openmeteo_aq_20261223T054000Z.csv"
+  ],
+  "output_dataset": "C:\\Users\\Admin\\AIRZA\\backend\\data\\processed\\ahmedabad\\anomaly_dataset.csv",
+  "timezone": "Asia/Kolkata",
+  "raw_records_count": 7858,
+  "cleaned_records_count": 7858,
+  "invalid_timestamps_dropped": 0,
+  "all_pollutants_missing_dropped": 0,
+  "duplicates_removed": 0,
+  "invalid_readings_nulled": {},
+  "invalid_weather_nulled": {},
+  "missing_counts": {
+    "PM2.5": 356,
+    "PM10": 280,
+    "NO2": 241,
+    "SO2": 364,
+    "CO": 60,
+    "O3": 1024,
+    "temperature_2m": 0,
+    "relative_humidity_2m": 0,
+    "wind_speed_10m": 0,
+    "wind_direction_10m": 0,
+    "surface_pressure": 0,
+    "precipitation": 0
+  },
+  "missing_percentage": {
+    "PM2.5": 4.53,
+    "PM10": 3.56,
+    "NO2": 3.07,
+    "SO2": 4.63,
+    "CO": 0.76,
+    "O3": 13.03,
+    "temperature_2m": 0.0,
+    "relative_humidity_2m": 0.0,
+    "wind_speed_10m": 0.0,
+    "wind_direction_10m": 0.0,
+    "surface_pressure": 0.0,
+    "precipitation": 0.0
+  },
+  "units_preserved": {
+    "PM2.5": [
+      "\u00b5g/m\u00b3"
+    ],
+    "PM10": [
+      "\u00b5g/m\u00b3"
+    ],
+    "NO2": [
+      "\u00b5g/m\u00b3"
+    ],
+    "SO2": [
+      "\u00b5g/m\u00b3"
+    ],
+    "CO": [
+      "\u00b5g/m\u00b3"
+    ],
+    "O3": [
+      "\u00b5g/m\u00b3"
+    ],
+    "temperature_2m": [
+      "\u00b0C"
+    ],
+    "relative_humidity_2m": [
+      "%"
+    ],
+    "wind_speed_10m": [
+      "km/h"
+    ],
+    "wind_direction_10m": [
+      "\u00b0"
+    ],
+    "surface_pressure": [
+      "hPa"
+    ],
+    "precipitation": [
+      "mm"
+    ]
+  },
+  "sources_breakdown": {
+    "openaq_v3": 7858
+  },
+  "weather_sources_breakdown": {
+    "open_meteo_weather_archive": 7788,
+    "open_meteo_weather_recent": 70
+  },
+  "stations_count": 2,
+  "station_ids": [
+    "openaq_227536",
+    "openaq_5631"
+  ],
+  "time_range": {
+    "start": "2026-06-26T06:00:00+05:30",
+    "end": "2026-12-23T10:00:00+05:30"
+  }
+}

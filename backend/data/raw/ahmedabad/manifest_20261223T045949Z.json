@@ -1,0 +1,47 @@
+{
+  "city": "Ahmedabad",
+  "state": "Gujarat",
+  "slug": "ahmedabad",
+  "latitude": 23.0225,
+  "longitude": 72.5714,
+  "timezone": "Asia/Kolkata",
+  "date_range": {
+    "start": "2026-09-24",
+    "end": "2026-12-23"
+  },
+  "collected_at_utc": "2026-12-23T04:59:54.674720+00:00",
+  "sources": [
+    {
+      "source": "open_meteo_weather_archive",
+      "status": "ok",
+      "records_collected": 2184,
+      "stations_count": 1,
+      "raw_file": null,
+      "message": "Collected 2184 hourly weather records for Ahmedabad."
+    },
+    {
+      "source": "cpcb",
+      "status": "unavailable",
+      "records_collected": 0,
+      "stations_count": 0,
+      "raw_file": null,
+      "message": "DATA_GOV_IN_API_KEY is not set in backend/.env and no official CPCB CSV exports were found in C:\\Users\\Admin\\AIRZA\\backend\\data\\raw\\cpcb_manual\\ahmedabad."
+    },
+    {
+      "source": "openaq",
+      "status": "unavailable",
+      "records_collected": 0,
+      "stations_count": 0,
+      "raw_file": null,
+      "message": "OpenAQ v3 API requires OPENAQ_API_KEY (401 Unauthorized without X-API-Key), and no OpenAQ location IDs were provided for the public S3 archive."
+    },
+    {
+      "source": "open_meteo_air_quality",
+      "status": "ok",
+      "records_collected": 2184,
+      "stations_count": 1,
+      "raw_file": "C:\\Users\\Admin\\AIRZA\\backend\\data\\raw\\ahmedabad\\openmeteo_aq_20261223T045949Z.csv",
+      "message": "Collected 2184 hourly CAMS gridded air-quality records for Ahmedabad (2026-09-24 to 2026-12-23)."
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "search:IN:maninagar|ahmedabad:3": {
+    "expires_at": 1798094934.7710872,
+    "payload": [
+      {
+        "name": "Maninagar",
+        "display_name": "Maninagar, Maninagar Taluka, Ahmedabad, Gujarat, 380008, India",
+        "city": null,
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 22.997713,
+        "longitude": 72.606717,
+        "location_type": "suburb",
+        "provider": "nominatim",
+        "relevance_score": 139.76
+      }
+    ]
+  },
+  "search:IN:chandkheda|ahmedabad:3": {
+    "expires_at": 1798094935.4759243,
+    "payload": [
+      {
+        "name": "Chandkheda",
+        "display_name": "Chandkheda, SabarmatiTaluka, Ahmedabad, Gujarat, India",
+        "city": null,
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.110064,
+        "longitude": 72.58112,
+        "location_type": "suburb",
+        "provider": "nominatim",
+        "relevance_score": 142.14
+      }
+    ]
+  },
+  "search:IN:satellite|ahmedabad:3": {
+    "expires_at": 1798094936.7589028,
+    "payload": [
+      {
+        "name": "Satellite Road",
+        "display_name": "Satellite Road, Ramdev nagar, Vejalpur Taluka, Ahmedabad, Gujarat, 380015, India",
+        "city": null,
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.027956,
+        "longitude": 72.518975,
+        "location_type": "secondary",
+        "provider": "nominatim",
+        "relevance_score": 99.64
+      },
+      {
+        "name": "Satellite Road",
+        "display_name": "Satellite Road, Ambawadi, SabarmatiTaluka, Ahmedabad, Gujarat, 380015, India",
+        "city": null,
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.023094,
+        "longitude": 72.536473,
+        "location_type": "secondary",
+        "provider": "nominatim",
+        "relevance_score": 99.64
+      },
+      {
+        "name": "Satellite Orthopaedic Hospital And Research Centre Pvt Ltd",
+        "display_name": "Satellite Orthopaedic Hospital And Research Centre Pvt Ltd, 100 Ft. Road / Anand nagar road, Jodhpur, Sarkhej, Vejalpur Taluka, Ahmedabad, Gujarat, 380015, India",
+        "city": "Sarkhej",
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.013731,
+        "longitude": 72.525363,
+        "location_type": "amenity",
+        "provider": "nominatim",
+        "relevance_score": 99.0
+      }
+    ]
+  },
+  "search:IN:ahmedabad:3": {
+    "expires_at": 1798094938.9915507,
+    "payload": [
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": "Ahmad\u0101b\u0101d District",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.02579,
+        "longitude": 72.58727,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 123.89
+      },
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Gujarat, India",
+        "city": null,
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 22.745539,
+        "longitude": 72.297491,
+        "location_type": "state_district",
+        "provider": "nominatim",
+        "relevance_score": 118.94
+      },
+      {
+        "name": "Ahmed\u0101b\u0101d",
+        "display_name": "Ahmed\u0101b\u0101d, Rampur, Uttar Pradesh, India",
+        "city": "Ahmed\u0101b\u0101d",
+        "district": "Rampur",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.88983,
+        "longitude": 78.99889,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 59.6
+      }
+    ]
+  },
+  "search:IN:delhi:3": {
+    "expires_at": 1798094940.7560275,
+    "payload": [
+      {
+        "name": "Delhi",
+        "display_name": "Delhi, National Capital Territory of Delhi, India",
+        "city": "Delhi",
+        "district": null,
+        "state": "National Capital Territory of Delhi",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.65195,
+        "longitude": 77.23149,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 124.27
+      },
+      {
+        "name": "Delhi",
+        "display_name": "Delhi, Old Delhi, Delhi, India",
+        "city": "Delhi",
+        "district": "Old Delhi",
+        "state": "Delhi",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.666453,
+        "longitude": 77.216978,
+        "location_type": "city",
+        "provider": "nominatim",
+        "relevance_score": 121.35
+      },
+      {
+        "name": "Delhi",
+        "display_name": "Delhi, India",
+        "city": null,
+        "district": null,
+        "state": "Delhi",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.632803,
+        "longitude": 77.219771,
+        "location_type": "state",
+        "provider": "nominatim",
+        "relevance_score": 121.35
+      }
+    ]
+  },
+  "search:IN:mumbai:3": {
+    "expires_at": 1798094942.3623252,
+    "payload": [
+      {
+        "name": "Mumbai",
+        "display_name": "Mumbai, Maharashtra, India",
+        "city": "Mumbai",
+        "district": null,
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.07283,
+        "longitude": 72.88261,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 124.37
+      },
+      {
+        "name": "Mumbai",
+        "display_name": "Mumbai, Mumbai Suburban District, Maharashtra, India",
+        "city": "Mumbai",
+        "district": "Mumbai Suburban District",
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.054999,
+        "longitude": 72.869203,
+        "location_type": "city",
+        "provider": "nominatim",
+        "relevance_score": 121.58
+      }
+    ]
+  },
+  "reverse:23.003:72.592": {
+    "expires_at": 1798094943.5709682,
+    "payload": {
+      "name": "Kankaria",
+      "display_name": "Kankaria, Maninagar Taluka, Ahmedabad, Gujarat, 380028, India",
+      "city": null,
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 23.0026,
+      "longitude": 72.5919,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "reverse:23.026:72.587": {
+    "expires_at": 1798095396.5006363,
+    "payload": {
+      "name": "Historic City of Ahmadabad",
+      "display_name": "Historic City of Ahmadabad, Khadia, Ahmedabad, Gujarat, 380001, India",
+      "city": "Ahmedabad",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 23.02579,
+      "longitude": 72.58727,
+      "location_type": "quarter",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "reverse:28.652:77.231": {
+    "expires_at": 1798095411.8378465,
+    "payload": {
+      "name": "Old Delhi",
+      "display_name": "Old Delhi, City & Sadar, Delhi, Old Delhi, Delhi, 110006, India",
+      "city": "Delhi",
+      "district": "Old Delhi",
+      "state": "Delhi",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 28.65195,
+      "longitude": 77.23149,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  }
+}

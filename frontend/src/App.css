@@ -3028,3 +3028,482 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ================= ANOMALY DETECTION PANEL (ISOLATION FOREST) ================= */
+.anomaly-panel {
+  margin-top: 22px;
+  padding: 22px 24px;
+  background: rgba(24, 48, 62, 0.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+}
+
+.anomaly-panel__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.anomaly-panel__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.anomaly-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.anomaly-test-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.anomaly-test-btn.is-active,
+.anomaly-test-btn:hover {
+  border-color: var(--blush);
+  background: rgba(230, 194, 196, 0.14);
+}
+
+.anomaly-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.anomaly-badge.is-normal {
+  color: #a9e2ca;
+  border-color: rgba(126, 196, 167, 0.55);
+  background: rgba(126, 196, 167, 0.1);
+}
+
+.anomaly-badge.is-watch {
+  color: #e8c587;
+  border-color: rgba(232, 197, 135, 0.55);
+  background: rgba(232, 197, 135, 0.1);
+}
+
+.anomaly-badge.is-anomaly {
+  color: #df8b93;
+  border-color: rgba(223, 139, 147, 0.65);
+  background: rgba(223, 139, 147, 0.14);
+}
+
+.anomaly-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.anomaly-stat {
+  background: rgba(16, 31, 40, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 12px;
+  border-radius: 2px;
+}
+
+.anomaly-stat__label {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+  margin-bottom: 4px;
+}
+
+.anomaly-stat__val {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.anomaly-drivers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anomaly-drivers__summary {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.anomaly-driver-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anomaly-driver-chip {
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+}
+
+.tbar-btn.is-anomaly .tbar-val {
+  color: #df8b93;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tbar-anom-icon {
+  color: #df8b93;
+}
+
+/* ================= INDOOR SOURCES & SIMULATION METRICS ================= */
+.indoor-sources-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.source-chip.is-active {
+  border-color: var(--blush);
+  background: rgba(230, 194, 196, 0.16);
+  color: var(--text-primary);
+}
+
+.occupants-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.occupants-stepper button {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  border-radius: 2px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.sim-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.sim-metrics-strip span {
+  display: block;
+  font-size: 10px;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sim-metrics-strip strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+/* ================= PURIFIER RECOMMENDATION ENGINE ================= */
+.purifier-rec-section {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.purifier-rec__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.purifier-rec__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.budget-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.budget-pill {
+  padding: 5px 11px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.budget-pill.is-active {
+  border-color: var(--blush);
+  background: rgba(230, 194, 196, 0.16);
+  color: var(--text-primary);
+}
+
+.cadr-sizing-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cadr-pill {
+  background: rgba(16, 31, 40, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 10px 14px;
+  border-radius: 2px;
+}
+
+.cadr-pill.is-highlight {
+  border-color: rgba(230, 194, 196, 0.5);
+}
+
+.cadr-pill span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+
+.cadr-pill strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--blush);
+}
+
+.filter-req-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-req-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #a9e2ca;
+  background: rgba(126, 196, 167, 0.09);
+  border: 1px solid rgba(126, 196, 167, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.purifier-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.purifier-rec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(16, 31, 40, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 16px;
+  border-radius: 2px;
+}
+
+.purifier-rec-card.is-top-match {
+  border-color: rgba(230, 194, 196, 0.55);
+}
+
+.purifier-rec-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.match-score-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a9e2ca;
+  background: rgba(126, 196, 167, 0.12);
+  border: 1px solid rgba(126, 196, 167, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.price-band {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.purifier-rec-card__name {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.purifier-rec-card__stack {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.purifier-rec-specs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.purifier-rec-specs span {
+  display: block;
+  font-size: 10px;
+  color: var(--text-subtle);
+}
+
+.purifier-rec-specs strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.purifier-rec-schedule {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  flex: 1;
+}
+
+.test-purifier-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.test-purifier-btn.is-active,
+.test-purifier-btn:hover {
+  border-color: var(--blush);
+  background: rgba(230, 194, 196, 0.16);
+}
+
+.purifier-loading-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--text-subtle);
+}
+
+@media (max-width: 960px) {
+  .anomaly-metrics-row,
+  .sim-metrics-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cadr-sizing-bar,
+  .purifier-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ================= LOCATION SEARCH MODAL EXTRAS ================= */
+.cmd-geo-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 12px;
+}
+
+.cmd-geo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.cmd-geo-btn:hover {
+  border-color: var(--blush);
+  background: rgba(230, 194, 196, 0.14);
+}
+
+.cmd-section-label {
+  margin: 0 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--blush);
+}

@@ -24,7 +24,7 @@ class User(Base):
    nullable=False,
   )
 
-  hashed_password:mapped[str]=mapped_column(
+  hashed_password:Mapped[str]=mapped_column(
     String(255),
     nullable=False,
   )
@@ -32,5 +32,5 @@ class User(Base):
   is_active:Mapped[bool]=mapped_column(
     Boolean,
     default=True,
-    nullable=false
+    nullable=False
   )

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Search,
   MapPin,
@@ -7,12 +7,18 @@ import {
   Clock,
   Fan,
   Layers,
+  AlertTriangle,
 } from 'lucide-react';
-import type { CityAirSnapshot } from '../lib/airQualityApi';
+import {
+  detectAirAnomalies,
+  type AnomalyReport,
+  type CityAirSnapshot,
+} from '../lib/airQualityApi';
 import { getAqiCategory, type PollutantKey } from '../lib/naqi';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import { IndoorRoomSimulator } from './IndoorRoomSimulator';
 import { AirExplainerDemo } from './AirExplainerDemo';
+import { AnomalyDetectionPanel } from './AnomalyDetectionPanel';
 import type { SensitivityProfile } from './ProfileModal';
 
 interface CityBreakdownSectionProps {
@@ -103,6 +109,27 @@ export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('pollutants');
+  const [anomalyReport, setAnomalyReport] = useState<AnomalyReport | null>(null);
+  const [anomalyLoading, setAnomalyLoading] = useState(false);
+  const [spikeSimulated, setSpikeSimulated] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setAnomalyLoading(true);
+    const override = spikeSimulated
+      ? { pm25: 265, pm10: 295, no2: 145, co_mg: 3.8 }
+      : undefined;
+    void detectAirAnomalies(snapshot, override)
+      .then((report) => {
+        if (active) setAnomalyReport(report);
+      })
+      .finally(() => {
+        if (active) setAnomalyLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [snapshot, spikeSimulated]);
 
   const selectedHour =
     pinnedHourIdx !== null && snapshot.hourly[pinnedHourIdx]
@@ -318,6 +345,14 @@ export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
             </div>
 
             <AirExplainerDemo mode="pollutants" snapshot={snapshot} />
+
+            <AnomalyDetectionPanel
+              city={snapshot.city}
+              report={anomalyReport}
+              loading={anomalyLoading}
+              spikeSimulated={spikeSimulated}
+              onToggleSpike={() => setSpikeSimulated((prev) => !prev)}
+            />
           </>
         )}
 
@@ -360,21 +395,30 @@ export const CityBreakdownSection: React.FC<CityBreakdownSectionProps> = ({
                   const meta = getAqiCategory(hr.aqi);
                   const isSelected = pinnedHourIdx === idx;
                   const isBest = snapshot.bestWindow.index === idx;
+                  const hrAnomaly = anomalyReport?.hourly_results[idx];
+                  const isAnomalous = Boolean(hrAnomaly?.is_anomaly);
                   return (
                     <button
                       key={hr.time}
                       type="button"
-                      className={`tbar-btn ${isSelected ? 'is-selected' : ''} ${isBest ? 'is-best' : ''}`}
+                      className={`tbar-btn ${isSelected ? 'is-selected' : ''} ${isBest ? 'is-best' : ''} ${isAnomalous ? 'is-anomaly' : ''}`}
                       onClick={() => onPinHour(idx === pinnedHourIdx ? null : idx)}
-                      title={`${hr.label}: PM2.5 ${hr.pm25} µg/m³ (NAQI ${hr.aqi})`}
+                      title={`${hr.label}: PM2.5 ${hr.pm25} µg/m³ (NAQI ${hr.aqi})${isAnomalous ? ' · Isolation Forest Anomaly' : ''}`}
                     >
-                      <span className="tbar-val">{hr.pm25}</span>
+                      <span className="tbar-val">
+                        {isAnomalous && <AlertTriangle size={9} className="tbar-anom-icon" />}
+                        {hr.pm25}
+                      </span>
                       <div className="tbar-track">
                         <div
                           className="tbar-fill"
                           style={{
                             height: `${heightPct}%`,
-                            backgroundColor: isSelected ? '#E6C2C4' : meta.accentColor,
+                            backgroundColor: isSelected
+                              ? '#E6C2C4'
+                              : isAnomalous
+                                ? '#DF8B93'
+                                : meta.accentColor,
                           }}
                         />
                       </div>

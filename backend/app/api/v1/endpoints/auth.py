@@ -1,4 +1,3 @@
-from fastapi.openapi.utils import status_code_ranges
 from fastapi import APIRouter,Depends,HTTPException,status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,7 +47,7 @@ async def register(
    new_user=User(
      email=payload.email,
      full_name=payload.full_name,
-     hashed_password=hash_password(payload.hash_password),
+     hashed_password=hash_password(payload.password),
      is_active=True,
    )
 

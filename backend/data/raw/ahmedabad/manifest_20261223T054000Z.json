@@ -1,0 +1,44 @@
+{
+  "city": "Ahmedabad",
+  "state": "Gujarat",
+  "slug": "ahmedabad",
+  "latitude": 23.0225,
+  "longitude": 72.5714,
+  "timezone": "Asia/Kolkata",
+  "date_range": {
+    "start": "2026-09-24",
+    "end": "2026-12-23"
+  },
+  "weather_alignment_policy": {
+    "max_distance_km": 25.0,
+    "max_causal_lag_minutes": 60,
+    "allow_future_weather": false
+  },
+  "weather_alignment_stats": {
+    "openmeteo": {
+      "weather_matched_count": 2173,
+      "weather_unmatched_future_or_gap": 11,
+      "weather_rejected_distance_count": 0,
+      "weather_missing_coords_or_ts": 0
+    }
+  },
+  "collected_at_utc": "2026-12-23T05:40:05.289268+00:00",
+  "sources": [
+    {
+      "source": "open_meteo_weather",
+      "status": "ok",
+      "records_collected": 2172,
+      "stations_count": 1,
+      "raw_file": null,
+      "message": "Collected 2172 hourly weather observations near (23.0228, 72.6019)."
+    },
+    {
+      "source": "open_meteo_air_quality",
+      "status": "ok",
+      "records_collected": 2184,
+      "stations_count": 1,
+      "raw_file": "C:\\Users\\Admin\\AIRZA\\backend\\data\\raw\\ahmedabad\\openmeteo_aq_20261223T054000Z.csv",
+      "message": "Collected 2184 hourly CAMS gridded air-quality records for Ahmedabad (2026-09-24 to 2026-12-23)."
+    }
+  ]
+}

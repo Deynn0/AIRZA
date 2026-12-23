@@ -1,0 +1,44 @@
+{
+  "city": "Ahmedabad",
+  "state": "Gujarat",
+  "slug": "ahmedabad",
+  "latitude": 23.0225,
+  "longitude": 72.5714,
+  "timezone": "Asia/Kolkata",
+  "date_range": {
+    "start": "2026-06-26",
+    "end": "2026-12-23"
+  },
+  "weather_alignment_policy": {
+    "max_distance_km": 25.0,
+    "max_causal_lag_minutes": 60,
+    "allow_future_weather": false
+  },
+  "weather_alignment_stats": {
+    "openaq": {
+      "weather_matched_count": 7858,
+      "weather_unmatched_future_or_gap": 0,
+      "weather_rejected_distance_count": 0,
+      "weather_missing_coords_or_ts": 0
+    }
+  },
+  "collected_at_utc": "2026-12-23T06:21:54.175524+00:00",
+  "sources": [
+    {
+      "source": "open_meteo_weather",
+      "status": "ok",
+      "records_collected": 4332,
+      "stations_count": 1,
+      "raw_file": null,
+      "message": "Collected 4332 hourly weather observations near (23.0228, 72.6019)."
+    },
+    {
+      "source": "openaq_v3",
+      "status": "ok",
+      "records_collected": 7858,
+      "stations_count": 2,
+      "raw_file": "C:\\Users\\Admin\\AIRZA\\backend\\data\\raw\\ahmedabad\\openaq_20261223T061935Z.csv",
+      "message": "Collected 7858 hourly station records across 2 station(s): Maninagar, Ahmedabad - GPCB (id=5631, rows=3965); Chandkheda, Ahmedabad - IITM (id=227536, rows=3893)"
+    }
+  ]
+}

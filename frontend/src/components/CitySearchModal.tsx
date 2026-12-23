@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Search, X, MapPin, ArrowUpRight } from 'lucide-react';
+import { Search, X, MapPin, ArrowUpRight, LocateFixed } from 'lucide-react';
+import {
+  reverseGeocodeCoordinates,
+  searchLocationSuggestions,
+  type LocationSearchResult,
+} from '../lib/airQualityApi';
 
 interface CitySearchModalProps {
   open: boolean;
@@ -8,6 +13,13 @@ interface CitySearchModalProps {
   currentCity: string;
   onClose: () => void;
   onSearchCity: (cityName: string) => Promise<void>;
+  onSelectLocation?: (loc: {
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  }) => Promise<void>;
   onSelectPreset: (cityId: string) => void;
 }
 
@@ -15,11 +27,11 @@ const DIRECTORY = [
   { id: 'delhi', city: 'New Delhi', region: 'Delhi NCR', note: 'High seasonal particulate load' },
   { id: 'mumbai', city: 'Mumbai', region: 'Maharashtra', note: 'Coastal sea-breeze dispersion' },
   { id: 'bengaluru', city: 'Bengaluru', region: 'Karnataka', note: 'Moderate plateau winds' },
+  { id: 'query:Maninagar, Ahmedabad', city: 'Maninagar, Ahmedabad', region: 'Gujarat', note: 'GPCB monitoring locality' },
   { id: 'query:Pune', city: 'Pune', region: 'Maharashtra', note: 'Evening valley traffic buildup' },
   { id: 'query:Hyderabad', city: 'Hyderabad', region: 'Telangana', note: 'Deccan urban corridor' },
   { id: 'query:Chennai', city: 'Chennai', region: 'Tamil Nadu', note: 'Bay coastal ventilation' },
   { id: 'query:Jaipur', city: 'Jaipur', region: 'Rajasthan', note: 'Arid dust & PM10 spikes' },
-  { id: 'query:Kolkata', city: 'Kolkata', region: 'West Bengal', note: 'Humid river-basin airshed' },
 ];
 
 export const CitySearchModal: React.FC<CitySearchModalProps> = ({
@@ -29,13 +41,18 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
   currentCity,
   onClose,
   onSearchCity,
+  onSelectLocation,
   onSelectPreset,
 }) => {
   const [query, setQuery] = useState('');
+  const [suggestions, setSuggestions] = useState<LocationSearchResult[]>([]);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (open) {
+      setGeoError(null);
       setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [open]);
@@ -47,6 +64,23 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open || query.trim().length < 3) {
+      setSuggestions([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void searchLocationSuggestions(query, 5).then((res) => {
+        if (!cancelled) setSuggestions(res);
+      });
+    }, 320);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, query]);
 
   if (!open) return null;
 
@@ -70,6 +104,59 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
       onSelectPreset(item.id);
     }
     onClose();
+  };
+
+  const handlePickSuggestion = async (item: LocationSearchResult) => {
+    const label =
+      item.city && item.name.toLowerCase() !== item.city.toLowerCase()
+        ? `${item.name}, ${item.city}`
+        : item.name;
+    if (onSelectLocation) {
+      await onSelectLocation({
+        city: label,
+        state: item.state ?? '',
+        country: item.country ?? 'India',
+        latitude: item.latitude,
+        longitude: item.longitude,
+      });
+    } else {
+      await onSearchCity(label);
+    }
+    onClose();
+  };
+
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      setGeoError('Browser geolocation is not supported in this browser.');
+      return;
+    }
+    setGeoLoading(true);
+    setGeoError(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const resolved = await reverseGeocodeCoordinates(
+            pos.coords.latitude,
+            pos.coords.longitude
+          );
+          if (onSelectLocation) {
+            await onSelectLocation(resolved);
+          }
+          onClose();
+        } catch (err) {
+          setGeoError(
+            err instanceof Error ? err.message : 'Unable to resolve your location.'
+          );
+        } finally {
+          setGeoLoading(false);
+        }
+      },
+      () => {
+        setGeoLoading(false);
+        setGeoError('Location permission denied or unavailable.');
+      },
+      { enableHighAccuracy: false, timeout: 8000 }
+    );
   };
 
   return (
@@ -100,14 +187,58 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type any Indian city (e.g. Ahmedabad, Lucknow, Kochi)..."
+            placeholder="Type any Indian city or locality (e.g. Maninagar, Ahmedabad)..."
           />
           <button type="submit" disabled={loading || !query.trim()}>
             {loading ? 'Fetching...' : 'Load live air'}
           </button>
         </form>
 
-        {error && <p className="cmd-error">{error}</p>}
+        <div className="cmd-geo-row">
+          <button
+            type="button"
+            className="cmd-geo-btn"
+            onClick={handleUseMyLocation}
+            disabled={geoLoading || loading}
+          >
+            <LocateFixed size={13} />
+            <span>{geoLoading ? 'Detecting GPS...' : 'Use my current location'}</span>
+          </button>
+        </div>
+
+        {(error || geoError) && <p className="cmd-error">{geoError || error}</p>}
+
+        {suggestions.length > 0 && (
+          <>
+            <p className="cmd-section-label">MATCHING INDIAN LOCATIONS</p>
+            <div className="cmd-list">
+              {suggestions.map((item) => (
+                <button
+                  key={`${item.provider}-${item.latitude}-${item.longitude}`}
+                  type="button"
+                  className="cmd-item"
+                  onClick={() => void handlePickSuggestion(item)}
+                >
+                  <div className="cmd-item__left">
+                    <MapPin size={14} />
+                    <div>
+                      <strong>{item.name}</strong>
+                      <span>
+                        {[item.city, item.district, item.state].filter(Boolean).join(' · ')}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="cmd-item__right">
+                    <span className="cmd-item__note">
+                      {item.location_type} · {item.provider}
+                    </span>
+                    <ArrowUpRight size={14} />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
         <div className="cmd-list">
           {filtered.map((item) => {

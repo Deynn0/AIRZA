@@ -1,0 +1,71 @@
+{
+  "dataset_path": "C:\\Users\\Admin\\AIRZA\\backend\\data\\evaluation\\ahmedabad\\verified_anomalies.csv",
+  "dataset_exists": true,
+  "dataset_size": {
+    "total_raw_rows": 0,
+    "eligible_post_train_rows": 0,
+    "known_verified_rows": 0,
+    "unknown_excluded_from_metrics": 0,
+    "excluded_invalid_metadata": 0,
+    "excluded_overlap_or_pre_train": 0,
+    "downgraded_missing_evidence": 0
+  },
+  "label_distribution": {
+    "normal": 0,
+    "verified_pollution_event": 0,
+    "verified_sensor_malfunction": 0,
+    "unknown": 0
+  },
+  "evaluation_status": "pending_verified_labels",
+  "metrics": null,
+  "limitations": [
+    "No independently verified labeled observations are available yet; supervised metrics are pending external ground-truth verification.",
+    "Isolation Forest training is strictly unsupervised; it cannot distinguish pollution events from sensor malfunctions without downstream diagnostic rules.",
+    "Any `unknown` or evidence-lacking records are excluded from supervised Precision/Recall/F1/FPR/FNR calculations."
+  ],
+  "city": "ahmedabad",
+  "model_params": {
+    "algorithm": "IsolationForest",
+    "training_mode": "unsupervised",
+    "synthetic_anomaly_injection": false,
+    "n_estimators": 200,
+    "contamination": 0.02,
+    "configured_contamination": 0.02,
+    "contamination_selection_status": "exploratory_pending_verified_labels",
+    "contamination_rationale": "Independently verified validation labels are unavailable; this contamination comparison across [0.01, 0.02, 0.03, 0.04, 0.05, 0.08, 0.1] is strictly exploratory and no optimal value is claimed. Retained configured AIRZA_ANOMALY_CONTAMINATION=0.02 as a conservative prior (rather than assuming 4% reflects true real-world anomaly frequency or choosing a value for a target anomaly count) until verified labels are added.",
+    "scaler": "RobustScaler",
+    "imputer": "SimpleImputer(median, train-fit)",
+    "city": "ahmedabad",
+    "data_source": "processed_real_dataset:ahmedabad",
+    "split_policy": "chronological_60_20_20_train_val_test",
+    "trained_samples": 4714,
+    "validation_samples": 1572,
+    "final_test_samples": 1572,
+    "train_start_timestamp": "2026-06-26T06:00:00+05:30",
+    "train_end_timestamp": "2026-10-10T20:00:00+05:30",
+    "validation_end_timestamp": "2026-11-17T07:00:00+05:30",
+    "final_test_end_timestamp": "2026-12-23T10:00:00+05:30",
+    "selected_feature_config": "plus_synoptic"
+  },
+  "unsupervised_holdout_diagnostics": {
+    "holdout_count": 1572,
+    "holdout_flagged_rate": 0.056,
+    "score_p01": -0.0622,
+    "score_p05": -0.0043,
+    "score_p50": 0.0866,
+    "low_wind_flagged_rate": 0.0383,
+    "breezy_flagged_rate": 0.0421,
+    "total_samples": 1572,
+    "flagged_count": 88,
+    "normal_count": 1484,
+    "flagged_rate": 0.056,
+    "decision_offset": -0.5513,
+    "score_min": -0.1618,
+    "score_p10": 0.0245,
+    "score_max": 0.1469,
+    "score_mean": 0.0763,
+    "score_std": 0.0403,
+    "mean_flagged_score": -0.0398,
+    "mean_normal_score": 0.0831
+  }
+}

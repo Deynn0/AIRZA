@@ -1,0 +1,233 @@
+{
+  "city": "ahmedabad",
+  "split_policy": "chronological_60_20_20_train_val_test",
+  "split_sizes": {
+    "train": 4714,
+    "validation": 1572,
+    "final_test": 1572
+  },
+  "split_boundaries": {
+    "train_start": "2026-06-26T06:00:00+05:30",
+    "train_end": "2026-10-10T20:00:00+05:30",
+    "validation_end": "2026-11-17T07:00:00+05:30",
+    "final_test_end": "2026-12-23T10:00:00+05:30"
+  },
+  "selected_feature_config": "plus_synoptic",
+  "feature_columns": [
+    "pm25",
+    "pm10",
+    "pm_ratio",
+    "no2",
+    "o3",
+    "co_mg",
+    "so2",
+    "pm25_delta_1h",
+    "pm25_roll_zscore_24h",
+    "hour_sin",
+    "hour_cos",
+    "surface_pressure_hpa",
+    "precipitation_mm"
+  ],
+  "contamination_study": {
+    "selection_status": "exploratory_pending_verified_labels",
+    "selected_contamination": 0.02,
+    "configured_contamination": 0.02,
+    "selection_rationale": "Independently verified validation labels are unavailable; this contamination comparison across [0.01, 0.02, 0.03, 0.04, 0.05, 0.08, 0.1] is strictly exploratory and no optimal value is claimed. Retained configured AIRZA_ANOMALY_CONTAMINATION=0.02 as a conservative prior (rather than assuming 4% reflects true real-world anomaly frequency or choosing a value for a target anomaly count) until verified labels are added.",
+    "candidates": [
+      {
+        "contamination": 0.01,
+        "validation_distribution": {
+          "total_samples": 1572,
+          "flagged_count": 115,
+          "normal_count": 1457,
+          "flagged_rate": 0.0732,
+          "decision_offset": -0.5765,
+          "score_min": -0.1458,
+          "score_p01": -0.0913,
+          "score_p05": -0.0279,
+          "score_p10": 0.0221,
+          "score_p50": 0.1206,
+          "score_max": 0.1879,
+          "score_mean": 0.1017,
+          "score_std": 0.0574,
+          "mean_flagged_score": -0.0501,
+          "mean_normal_score": 0.1137
+        },
+        "verified_validation_metrics": null
+      },
+      {
+        "contamination": 0.02,
+        "validation_distribution": {
+          "total_samples": 1572,
+          "flagged_count": 166,
+          "normal_count": 1406,
+          "flagged_rate": 0.1056,
+          "decision_offset": -0.5513,
+          "score_min": -0.1711,
+          "score_p01": -0.1166,
+          "score_p05": -0.0532,
+          "score_p10": -0.0031,
+          "score_p50": 0.0954,
+          "score_max": 0.1626,
+          "score_mean": 0.0764,
+          "score_std": 0.0574,
+          "mean_flagged_score": -0.0561,
+          "mean_normal_score": 0.0921
+        },
+        "verified_validation_metrics": null
+      },
+      {
+        "contamination": 0.03,
+        "validation_distribution": {
+          "total_samples": 1572,
+          "flagged_count": 209,
+          "normal_count": 1363,
+          "flagged_rate": 0.133,
+          "decision_offset": -0.5383,
+          "score_min": -0.184,
+          "score_p01": -0.1295,
+          "score_p05": -0.0661,
+          "score_p10": -0.0161,
+          "score_p50": 0.0824,
+          "score_max": 0.1497,
+          "score_mean": 0.0635,
+          "score_std": 0.0574,
+          "mean_flagged_score": -0.0563,
+          "mean_normal_score": 0.0819
+        },
+        "verified_validation_metrics": null
+      },
+      {
+        "contamination": 0.04,
+        "validation_distribution": {
+          "total_samples": 1572,
+          "flagged_count": 247,
+          "normal_count": 1325,
+          "flagged_rate": 0.1571,
+          "decision_offset": -0.5285,
+          "score_min": -0.1938,
+          "score_p01": -0.1393,
+          "score_p05": -0.0759,
+          "score_p10": -0.0259,
+          "score_p50": 0.0726,
+          "score_max": 0.1399,
+          "score_mean": 0.0537,
+          "score_std": 0.0574,
+          "mean_flagged_score": -0.0566,
+          "mean_normal_score": 0.0743
+        },
+        "verified_validation_metrics": null
+      },
+      {
+        "contamination": 0.05,
+        "validation_distribution": {
+          "total_samples": 1572,
+          "flagged_count": 266,
+          "normal_count": 1306,
+          "flagged_rate": 0.1692,
+          "decision_offset": -0.5221,
+          "score_min": -0.2002,
+          "score_p01": -0.1457,
+          "score_p05": -0.0823,
+          "score_p10": -0.0323,
+          "score_p50": 0.0662,
+          "score_max": 0.1335,
+          "score_mean": 0.0473,
+          "score_std": 0.0574,
+          "mean_flagged_score": -0.0588,
+          "mean_normal_score": 0.0689
+        },
+        "verified_validation_metrics": null
+      },
+      {
+        "contamination": 0.08,
+        "validation_distribution": {
+          "total_samples": 1572,
+          "flagged_count": 341,
+          "normal_count": 1231,
+          "flagged_rate": 0.2169,
+          "decision_offset": -0.5062,
+          "score_min": -0.2161,
+          "score_p01": -0.1616,
+          "score_p05": -0.0982,
+          "score_p10": -0.0482,
+          "score_p50": 0.0503,
+          "score_max": 0.1176,
+          "score_mean": 0.0314,
+          "score_std": 0.0574,
+          "mean_flagged_score": -0.0598,
+          "mean_normal_score": 0.0566
+        },
+        "verified_validation_metrics": null
+      },
+      {
+        "contamination": 0.1,
+        "validation_distribution": {
+          "total_samples": 1572,
+          "flagged_count": 371,
+          "normal_count": 1201,
+          "flagged_rate": 0.236,
+          "decision_offset": -0.4988,
+          "score_min": -0.2235,
+          "score_p01": -0.169,
+          "score_p05": -0.1056,
+          "score_p10": -0.0556,
+          "score_p50": 0.0429,
+          "score_max": 0.1102,
+          "score_mean": 0.024,
+          "score_std": 0.0574,
+          "mean_flagged_score": -0.062,
+          "mean_normal_score": 0.0506
+        },
+        "verified_validation_metrics": null
+      }
+    ]
+  },
+  "final_heldout_test_diagnostics": {
+    "holdout_count": 1572,
+    "holdout_flagged_rate": 0.056,
+    "score_p01": -0.0622,
+    "score_p05": -0.0043,
+    "score_p50": 0.0866,
+    "low_wind_flagged_rate": 0.0383,
+    "breezy_flagged_rate": 0.0421,
+    "total_samples": 1572,
+    "flagged_count": 88,
+    "normal_count": 1484,
+    "flagged_rate": 0.056,
+    "decision_offset": -0.5513,
+    "score_min": -0.1618,
+    "score_p10": 0.0245,
+    "score_max": 0.1469,
+    "score_mean": 0.0763,
+    "score_std": 0.0403,
+    "mean_flagged_score": -0.0398,
+    "mean_normal_score": 0.0831
+  },
+  "verified_final_test_evaluation": {
+    "dataset_path": "C:\\Users\\Admin\\AIRZA\\backend\\data\\evaluation\\ahmedabad\\verified_anomalies.csv",
+    "dataset_exists": true,
+    "dataset_size": {
+      "total_raw_rows": 0,
+      "eligible_post_train_rows": 0,
+      "known_verified_rows": 0,
+      "unknown_excluded_from_metrics": 0,
+      "excluded_invalid_metadata": 0,
+      "excluded_overlap_or_pre_train": 0,
+      "downgraded_missing_evidence": 0
+    },
+    "label_distribution": {
+      "normal": 0,
+      "verified_pollution_event": 0,
+      "verified_sensor_malfunction": 0,
+      "unknown": 0
+    },
+    "evaluation_status": "pending_verified_labels",
+    "metrics": null,
+    "limitations": [
+      "No independently verified labeled observations are available yet; supervised metrics are pending external ground-truth verification.",
+      "Isolation Forest training is strictly unsupervised; it cannot distinguish pollution events from sensor malfunctions without downstream diagnostic rules.",
+      "Any `unknown` or evidence-lacking records are excluded from supervised Precision/Recall/F1/FPR/FNR calculations."
+    ]
+  }
+}

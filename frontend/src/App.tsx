@@ -88,11 +88,16 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const handleSearchCity = async (cityName: string) => {
+  const handleSelectResolvedLocation = async (geo: {
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  }) => {
     setLoading(true);
     setError(null);
     try {
-      const geo = await geocodeCity(cityName);
       const customId = `custom:${geo.city.toLowerCase()}`;
       setActiveCityId(customId);
       setPinnedHourIdx(null);
@@ -113,6 +118,22 @@ export function App() {
           : 'Unable to fetch live air quality for that location.'
       );
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearchCity = async (cityName: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const geo = await geocodeCity(cityName);
+      await handleSelectResolvedLocation(geo);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to fetch live air quality for that location.'
+      );
       setLoading(false);
     }
   };
@@ -264,6 +285,7 @@ export function App() {
         currentCity={snapshot.city}
         onClose={() => setSearchModalOpen(false)}
         onSearchCity={handleSearchCity}
+        onSelectLocation={handleSelectResolvedLocation}
         onSelectPreset={(id) => void loadPresetCity(id)}
       />
 
