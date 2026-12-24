@@ -228,23 +228,6 @@
       "relevance_score": 100.0
     }
   },
-  "reverse:23.026:72.587": {
-    "expires_at": 1798095396.5006363,
-    "payload": {
-      "name": "Historic City of Ahmadabad",
-      "display_name": "Historic City of Ahmadabad, Khadia, Ahmedabad, Gujarat, 380001, India",
-      "city": "Ahmedabad",
-      "district": "Ahmedabad",
-      "state": "Gujarat",
-      "country": "India",
-      "country_code": "IN",
-      "latitude": 23.02579,
-      "longitude": 72.58727,
-      "location_type": "quarter",
-      "provider": "nominatim",
-      "relevance_score": 100.0
-    }
-  },
   "reverse:28.652:77.231": {
     "expires_at": 1798095411.8378465,
     "payload": {
@@ -332,81 +315,6 @@
       "relevance_score": 100.0
     }
   },
-  "search:IN:ahme:5": {
-    "expires_at": 1798100586.625129,
-    "payload": [
-      {
-        "name": "Ahmedabad",
-        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
-        "city": "Ahmedabad",
-        "district": "Ahmad\u0101b\u0101d District",
-        "state": "Gujarat",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 23.02579,
-        "longitude": 72.58727,
-        "location_type": "city",
-        "provider": "open_meteo",
-        "relevance_score": 92.89
-      },
-      {
-        "name": "Ahmedgarh",
-        "display_name": "Ahmedgarh, Malerkotla, Punjab, India",
-        "city": "Ahmedgarh",
-        "district": "Malerkotla",
-        "state": "Punjab",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 30.67731,
-        "longitude": 75.82633,
-        "location_type": "town",
-        "provider": "open_meteo",
-        "relevance_score": 89.19
-      },
-      {
-        "name": "Ahmedpur",
-        "display_name": "Ahmedpur, Sonipat, Haryana, India",
-        "city": "Ahmedpur",
-        "district": "Sonipat",
-        "state": "Haryana",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 28.96987,
-        "longitude": 77.06322,
-        "location_type": "town",
-        "provider": "open_meteo",
-        "relevance_score": 83.6
-      },
-      {
-        "name": "Ahmedpur",
-        "display_name": "Ahmedpur, Mainpuri district, Uttar Pradesh, India",
-        "city": "Ahmedpur",
-        "district": "Mainpuri district",
-        "state": "Uttar Pradesh",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 27.25369,
-        "longitude": 79.29354,
-        "location_type": "town",
-        "provider": "open_meteo",
-        "relevance_score": 83.6
-      },
-      {
-        "name": "Ahmedpur",
-        "display_name": "Ahmedpur, Rampur, Uttar Pradesh, India",
-        "city": "Ahmedpur",
-        "district": "Rampur",
-        "state": "Uttar Pradesh",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 28.91196,
-        "longitude": 78.98537,
-        "location_type": "town",
-        "provider": "open_meteo",
-        "relevance_score": 83.6
-      }
-    ]
-  },
   "search:IN:ahme:1": {
     "expires_at": 1798100648.2962146,
     "payload": [
@@ -425,23 +333,6 @@
         "relevance_score": 92.89
       }
     ]
-  },
-  "reverse:23.023:72.571": {
-    "expires_at": 1798102729.7042506,
-    "payload": {
-      "name": "Kochrab",
-      "display_name": "Kochrab, SabarmatiTaluka, Ahmedabad, Gujarat, 380043, India",
-      "city": null,
-      "district": "Ahmedabad",
-      "state": "Gujarat",
-      "country": "India",
-      "country_code": "IN",
-      "latitude": 23.0225,
-      "longitude": 72.5714,
-      "location_type": "suburb",
-      "provider": "nominatim",
-      "relevance_score": 100.0
-    }
   },
   "search:IN:ah:5": {
     "expires_at": 1798107537.7622368,
@@ -829,5 +720,147 @@
         "relevance_score": 59.6
       }
     ]
+  },
+  "reverse:23.026:72.587": {
+    "expires_at": 1798188164.8602107,
+    "payload": {
+      "name": "Historic City of Ahmadabad",
+      "display_name": "Historic City of Ahmadabad, Khadia, Ahmedabad, Gujarat, 380001, India",
+      "city": "Ahmedabad",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 23.02579,
+      "longitude": 72.58727,
+      "location_type": "quarter",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "search:IN:ahme:5": {
+    "expires_at": 1798189433.4173121,
+    "payload": [
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": "Ahmad\u0101b\u0101d District",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.02579,
+        "longitude": 72.58727,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 92.89
+      },
+      {
+        "name": "Ahmedgarh",
+        "display_name": "Ahmedgarh, Malerkotla, Punjab, India",
+        "city": "Ahmedgarh",
+        "district": "Malerkotla",
+        "state": "Punjab",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 30.67731,
+        "longitude": 75.82633,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 89.19
+      },
+      {
+        "name": "Ahmedpur",
+        "display_name": "Ahmedpur, Sonipat, Haryana, India",
+        "city": "Ahmedpur",
+        "district": "Sonipat",
+        "state": "Haryana",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.96987,
+        "longitude": 77.06322,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      },
+      {
+        "name": "Ahmedpur",
+        "display_name": "Ahmedpur, Mainpuri district, Uttar Pradesh, India",
+        "city": "Ahmedpur",
+        "district": "Mainpuri district",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 27.25369,
+        "longitude": 79.29354,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      },
+      {
+        "name": "Ahmedpur",
+        "display_name": "Ahmedpur, Rampur, Uttar Pradesh, India",
+        "city": "Ahmedpur",
+        "district": "Rampur",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.91196,
+        "longitude": 78.98537,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      }
+    ]
+  },
+  "search:IN:ahmedaba:5": {
+    "expires_at": 1798189888.075797,
+    "payload": [
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": "Ahmad\u0101b\u0101d District",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.02579,
+        "longitude": 72.58727,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 92.89
+      },
+      {
+        "name": "Ahmed\u0101b\u0101d",
+        "display_name": "Ahmed\u0101b\u0101d, Rampur, Uttar Pradesh, India",
+        "city": "Ahmed\u0101b\u0101d",
+        "district": "Rampur",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.88983,
+        "longitude": 78.99889,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 59.6
+      }
+    ]
+  },
+  "reverse:23.023:72.571": {
+    "expires_at": 1798193196.896809,
+    "payload": {
+      "name": "Kochrab",
+      "display_name": "Kochrab, SabarmatiTaluka, Ahmedabad, Gujarat, 380043, India",
+      "city": null,
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 23.0225,
+      "longitude": 72.5714,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
   }
 }

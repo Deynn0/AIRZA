@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.endpoints.air_quality import router as air_quality_router
 from app.api.v1.endpoints.anomalies import router as anomalies_router
 from app.api.v1.endpoints.auth import router as auth_router
+from app.api.v1.endpoints.copilot import router as copilot_router
 from app.api.v1.endpoints.dashboard import router as dashboard_router
 from app.api.v1.endpoints.data_availability import router as data_availability_router
 from app.api.v1.endpoints.exposure import router as exposure_router
@@ -72,6 +73,7 @@ app.include_router(purifier_router, prefix="/api/v1")
 app.include_router(exposure_router, prefix="/api/v1")
 app.include_router(household_router, prefix="/api/v1")
 app.include_router(impact_router, prefix="/api/v1")
+app.include_router(copilot_router, prefix="/api/v1")
 
 
 @app.get("/health")

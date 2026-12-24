@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { CopilotProvider } from './context/CopilotContext';
 import { LocationProvider } from './context/LocationContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AppShell } from './layouts/AppShell';
@@ -15,11 +16,12 @@ import { IndoorSimulatorPage } from './pages/IndoorSimulatorPage';
 import { PersonalExposurePage } from './pages/PersonalExposurePage';
 import { HouseholdIntelligencePage } from './pages/HouseholdIntelligencePage';
 import { ImpactTrackerPage } from './pages/ImpactTrackerPage';
-import { UnavailableFeaturePage } from './pages/UnavailableFeaturePage';
+import { CopilotPage } from './pages/CopilotPage';
 import { AuthPage } from './pages/AuthPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { FloatingCopilot } from './components/copilot/FloatingCopilot';
 import { StarfieldCanvas } from './components/space/StarfieldCanvas';
 import './styles/app.css';
 import './styles/space.css';
@@ -108,7 +110,7 @@ export function App() {
       case '/impact':
         return <ImpactTrackerPage />;
       case '/copilot':
-        return <UnavailableFeaturePage featureId="copilot" />;
+        return <CopilotPage />;
       case '/profile':
         return <ProfilePage onNavigate={navigate} />;
       case '/settings':
@@ -124,16 +126,21 @@ export function App() {
     <ThemeProvider>
       <AuthProvider>
         <LocationProvider>
-          <ErrorBoundary>
-            <StarfieldCanvas />
-            {route === '/' ? (
-              <LandingPage onNavigate={navigate} />
-            ) : (
-              <AppShell activeRoute={route} onNavigate={navigate}>
-                {renderWorkspacePage()}
-              </AppShell>
-            )}
-          </ErrorBoundary>
+          <CopilotProvider>
+            <ErrorBoundary>
+              <StarfieldCanvas />
+              {route === '/' ? (
+                <LandingPage onNavigate={navigate} />
+              ) : (
+                <AppShell activeRoute={route} onNavigate={navigate}>
+                  {renderWorkspacePage()}
+                </AppShell>
+              )}
+              {route !== '/copilot' && (
+                <FloatingCopilot onExpand={() => navigate('/copilot')} />
+              )}
+            </ErrorBoundary>
+          </CopilotProvider>
         </LocationProvider>
       </AuthProvider>
     </ThemeProvider>

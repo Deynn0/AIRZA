@@ -3,7 +3,6 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
-  Bot,
   ChevronRight,
   Clock,
   Compass,
@@ -28,6 +27,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 import { LocationPickerModal } from '../components/common/LocationPickerModal';
+import { CopilotIcon } from '../components/copilot/CopilotIcon';
 import type { AppRoute } from '../App';
 
 interface NavGroup {
@@ -35,7 +35,7 @@ interface NavGroup {
   items: Array<{
     id: AppRoute;
     label: string;
-    icon: LucideIcon;
+    icon: LucideIcon | React.FC<{ size?: number }>;
     unavailable?: boolean;
   }>;
 }
@@ -69,7 +69,7 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'AI',
-    items: [{ id: '/copilot', label: 'AIRZA Copilot', icon: Bot, unavailable: true }],
+    items: [{ id: '/copilot', label: 'AIRZA Copilot', icon: CopilotIcon }],
   },
   {
     label: 'Account',

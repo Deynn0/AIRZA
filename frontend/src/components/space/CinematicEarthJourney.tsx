@@ -4,9 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ChevronDown,
+  Loader2,
   MapPin,
   Radio,
-  Search,
 } from 'lucide-react';
 import { DataCategoryTag, ErrorState, LoadingSkeleton } from '../common/StateViews';
 import { AirshedRadar } from './AirshedRadar';
@@ -32,7 +32,7 @@ interface CinematicEarthJourneyProps {
   searchingSug: boolean;
   resolving: boolean;
   resolutionError: string | null;
-  onSearchSubmit: (e: React.FormEvent) => void;
+  onSearchSubmit: (e: React.FormEvent) => Promise<boolean> | boolean | void;
   onResolveGps: () => void;
   onSelectSuggestion: (candidate: LocationCandidate) => void;
   dashboard: DashboardAirQualityResponse | null;
@@ -79,6 +79,43 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
   const geoInfoRef = useRef<HTMLDivElement | null>(null);
   const phaseLabelRef = useRef<HTMLSpanElement | null>(null);
   const phaseBarRef = useRef<HTMLDivElement | null>(null);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
+
+  const scrollToIndiaAirshed = () => {
+    const st = scrollTriggerRef.current;
+    if (st && typeof st.end === 'number') {
+      window.scrollTo({
+        top: st.end,
+        behavior: 'smooth',
+      });
+      return;
+    }
+    geoLayerRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+
+    if (trimmed.length === 1) {
+      void onSearchSubmit(e);
+      return;
+    }
+
+    if (
+      trimmed.length >= 2 &&
+      trimmed.toLowerCase() !== location.name.toLowerCase()
+    ) {
+      void onSearchSubmit(e);
+    }
+
+    scrollToIndiaAirshed();
+  };
+
+  const isSecondPageLoading = resolving || loadingDash;
 
   const current = dashboard?.current_air_quality;
   const naqi = current?.naqi;
@@ -296,9 +333,13 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
 
         // STEP 4: Hold cleanly at 100% before releasing pin
         tl.to({}, { duration: 0.1 }, 0.9);
+        scrollTriggerRef.current = tl.scrollTrigger ?? null;
       }, triggerEl);
 
-      return () => ctx.revert();
+      return () => {
+        scrollTriggerRef.current = null;
+        ctx.revert();
+      };
     });
 
     return () => mm.revert();
@@ -348,8 +389,21 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
             </button>
           </div>
 
-          {loadingDash && !dashboard ? (
-            <LoadingSkeleton rows={2} height={160} />
+          {isSecondPageLoading ? (
+            <div className="cinematic-geo-loading-page" role="status" aria-live="polite">
+              <div className="cinematic-geo-loading-page__spinner" aria-hidden="true">
+                <Loader2 size={32} className="cinematic-spin" />
+              </div>
+              <h3>Loading India Airshed Telemetry</h3>
+              <p>
+                {resolving
+                  ? 'Resolving location coordinates across India...'
+                  : `Fetching live ground monitors and NAQI data for ${location.name}...`}
+              </p>
+              <div className="cinematic-geo-loading-page__skeletons" aria-hidden="true">
+                <LoadingSkeleton rows={2} height={120} />
+              </div>
+            </div>
           ) : dashError && !dashboard ? (
             <ErrorState message={dashError} />
           ) : (
@@ -513,7 +567,7 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
 
             {/* White pill search bar matching reference with blue underline */}
             <div className="ref-search-shell">
-              <form className="ref-search-pill" onSubmit={onSearchSubmit}>
+              <form className="ref-search-pill" onSubmit={handleFormSubmit}>
                 <input
                   type="text"
                   value={query}
@@ -533,12 +587,13 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="ref-search-icon-btn"
-                  disabled={resolving || query.trim().length < 2}
-                  title="Search location"
-                  aria-label="Search location"
+                  className="ref-search-go-btn"
+                  disabled={resolving}
+                  title="Go to Explore Air Quality Across India"
+                  aria-label="Go to Explore Air Quality Across India"
                 >
-                  <Search size={18} />
+                  <span>{resolving ? '...' : 'Go'}</span>
+                  <ArrowRight size={15} />
                 </button>
               </form>
               <div className="ref-search-underline" aria-hidden="true" />

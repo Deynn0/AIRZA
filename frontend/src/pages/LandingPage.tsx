@@ -116,10 +116,11 @@ export const LandingPage: React.FC<{ onNavigate: (route: AppRoute) => void }> = 
     return () => ctrl.abort();
   }, [location.latitude, location.longitude, location.city, location.name]);
 
-  const handleSearchSubmit = async (e: React.FormEvent) => {
+  const handleSearchSubmit = async (e: React.FormEvent): Promise<boolean> => {
     e.preventDefault();
     setSuggestions([]);
-    await resolveByQuery(query);
+    const resolved = await resolveByQuery(query);
+    return resolved !== null;
   };
 
   const current = dashboard?.current_air_quality;

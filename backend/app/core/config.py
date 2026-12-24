@@ -8,7 +8,7 @@ from urllib.parse import quote, unquote
 from dotenv import load_dotenv
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent
-load_dotenv(BACKEND_ROOT / ".env")
+load_dotenv(BACKEND_ROOT / ".env", encoding="utf-8-sig")
 
 
 def _parse_contamination(raw: str, default: float = 0.02) -> float:
@@ -84,6 +84,12 @@ class Settings:
 
     openaq_api_key: str = os.getenv("OPENAQ_API_KEY", "").strip()
     data_gov_in_api_key: str = os.getenv("DATA_GOV_IN_API_KEY", "").strip()
+
+    llm_provider: str = os.getenv("AIRZA_LLM_PROVIDER", "").strip().lower()
+    llm_model: str = os.getenv("AIRZA_LLM_MODEL", "").strip()
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
+    openai_api_key: str = os.getenv("OPENAI_API_KEY", "").strip()
+    groq_api_key: str = os.getenv("GROQ_API_KEY", "").strip()
 
     openaq_base_url: str = "https://api.openaq.org/v3"
     openaq_s3_base_url: str = "https://openaq-data-archive.s3.amazonaws.com"
