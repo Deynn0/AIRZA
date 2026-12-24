@@ -93,11 +93,11 @@ export const historicalApi = {
         preferred_source: params.preferred_source,
         data_type: params.data_type ?? 'ground_station',
         aggregation: params.aggregation ?? 'hourly',
-        ensure_fresh: params.ensure_fresh ?? false,
+        ensure_fresh: params.ensure_fresh ?? true,
         page: params.page ?? 1,
         page_size: params.page_size ?? 200,
       }),
-      { signal, timeoutMs: 25000 }
+      { signal, timeoutMs: 30000 }
     );
   },
 
@@ -123,11 +123,11 @@ export const historicalApi = {
         start_date: params.start_date,
         end_date: params.end_date,
         aggregation: params.aggregation ?? 'daily',
-        ensure_fresh: params.ensure_fresh ?? false,
+        ensure_fresh: params.ensure_fresh ?? true,
         page: params.page ?? 1,
         page_size: params.page_size ?? 200,
       }),
-      { signal, timeoutMs: 25000 }
+      { signal, timeoutMs: 30000 }
     );
   },
 

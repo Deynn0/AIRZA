@@ -62,9 +62,9 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Personal Health & Environment',
     items: [
       { id: '/indoor', label: 'Indoor Air Simulator', icon: Fan },
-      { id: '/exposure', label: 'Personal Exposure', icon: Shield, unavailable: true },
-      { id: '/household', label: 'Household Intelligence', icon: Home, unavailable: true },
-      { id: '/impact', label: 'Impact Tracker', icon: TrendingDown, unavailable: true },
+      { id: '/exposure', label: 'Your Air Exposure', icon: Shield },
+      { id: '/household', label: 'Household Intelligence', icon: Home },
+      { id: '/impact', label: 'Impact Tracker', icon: TrendingDown },
     ],
   },
   {

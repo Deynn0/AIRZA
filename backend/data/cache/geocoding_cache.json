@@ -602,5 +602,232 @@
         "relevance_score": 59.6
       }
     ]
+  },
+  "reverse:23.054:72.669": {
+    "expires_at": 1798175405.3998964,
+    "payload": {
+      "name": "Nava Naroda",
+      "display_name": "Nava Naroda, Hanspura, Asarva Taluka, Ahmedabad, Gujarat, 382330, India",
+      "city": "Hanspura",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 23.053843,
+      "longitude": 72.669323,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "search:IN:mum:5": {
+    "expires_at": 1798175415.5920231,
+    "payload": [
+      {
+        "name": "Mumbai",
+        "display_name": "Mumbai, Maharashtra, India",
+        "city": "Mumbai",
+        "district": null,
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.07283,
+        "longitude": 72.88261,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 93.37
+      },
+      {
+        "name": "Mum\u0101l",
+        "display_name": "Mum\u0101l, Yavatmal District, Maharashtra, India",
+        "city": "Mum\u0101l",
+        "district": "Yavatmal District",
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.74893,
+        "longitude": 78.88146,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      },
+      {
+        "name": "Mum\u012bda",
+        "display_name": "Mum\u012bda, Yamunanagar District, Haryana, India",
+        "city": "Mum\u012bda",
+        "district": "Yamunanagar District",
+        "state": "Haryana",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 30.11346,
+        "longitude": 77.28409,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      },
+      {
+        "name": "Mum\u012bdi",
+        "display_name": "Mum\u012bdi, Yamunanagar District, Haryana, India",
+        "city": "Mum\u012bdi",
+        "district": "Yamunanagar District",
+        "state": "Haryana",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 30.11476,
+        "longitude": 77.25341,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      },
+      {
+        "name": "Mumbar",
+        "display_name": "Mumbar, Parbhani District, Maharashtra, India",
+        "city": "Mumbar",
+        "district": "Parbhani District",
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.06424,
+        "longitude": 76.93591,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      }
+    ]
+  },
+  "search:IN:mumbai:1": {
+    "expires_at": 1798175416.292555,
+    "payload": [
+      {
+        "name": "Mumbai",
+        "display_name": "Mumbai, Maharashtra, India",
+        "city": "Mumbai",
+        "district": null,
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.07283,
+        "longitude": 72.88261,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 124.37
+      }
+    ]
+  },
+  "search:IN:mumbai:5": {
+    "expires_at": 1798175416.325154,
+    "payload": [
+      {
+        "name": "Mumbai",
+        "display_name": "Mumbai, Maharashtra, India",
+        "city": "Mumbai",
+        "district": null,
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.07283,
+        "longitude": 72.88261,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 124.37
+      },
+      {
+        "name": "Mumbai",
+        "display_name": "Mumbai, Mumbai Suburban District, Maharashtra, India",
+        "city": "Mumbai",
+        "district": "Mumbai Suburban District",
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 19.054999,
+        "longitude": 72.869203,
+        "location_type": "city",
+        "provider": "nominatim",
+        "relevance_score": 121.58
+      }
+    ]
+  },
+  "reverse:19.073:72.883": {
+    "expires_at": 1798175424.2317393,
+    "payload": {
+      "name": "L Ward",
+      "display_name": "L Ward, Mumbai Zone 5, Mumbai, Mumbai Suburban District, Maharashtra, India",
+      "city": "Mumbai",
+      "district": "Mumbai Suburban District",
+      "state": "Maharashtra",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 19.07283,
+      "longitude": 72.88261,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "search:IN:ahmeda:5": {
+    "expires_at": 1798175511.771334,
+    "payload": [
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": "Ahmad\u0101b\u0101d District",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.02579,
+        "longitude": 72.58727,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 92.89
+      },
+      {
+        "name": "Ahmed\u0101b\u0101d",
+        "display_name": "Ahmed\u0101b\u0101d, Rampur, Uttar Pradesh, India",
+        "city": "Ahmed\u0101b\u0101d",
+        "district": "Rampur",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.88983,
+        "longitude": 78.99889,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 59.6
+      }
+    ]
+  },
+  "search:IN:ahmedab:5": {
+    "expires_at": 1798175512.0226235,
+    "payload": [
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": "Ahmad\u0101b\u0101d District",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.02579,
+        "longitude": 72.58727,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 92.89
+      },
+      {
+        "name": "Ahmed\u0101b\u0101d",
+        "display_name": "Ahmed\u0101b\u0101d, Rampur, Uttar Pradesh, India",
+        "city": "Ahmed\u0101b\u0101d",
+        "district": "Rampur",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.88983,
+        "longitude": 78.99889,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 59.6
+      }
+    ]
   }
 }

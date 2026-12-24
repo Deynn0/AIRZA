@@ -1,7 +1,33 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authApi } from '../api/authApi';
-import { AUTH_TOKEN_STORAGE_KEY } from '../api/client';
+import { ApiError, AUTH_TOKEN_STORAGE_KEY } from '../api/client';
 import type { UserResponse } from '../types/api';
+
+const AUTH_USER_STORAGE_KEY = 'airza_auth_user';
+
+function readStoredUser(): UserResponse | null {
+  try {
+    const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    if (!token) return null;
+    const raw = localStorage.getItem(AUTH_USER_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as UserResponse;
+  } catch {
+    return null;
+  }
+}
+
+function persistStoredUser(user: UserResponse | null): void {
+  try {
+    if (user) {
+      localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface AuthContextValue {
   user: UserResponse | null;
@@ -17,27 +43,34 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserResponse | null>(null);
+  const [user, setUser] = useState<UserResponse | null>(() => readStoredUser());
   const [loading, setLoading] = useState<boolean>(() =>
-    Boolean(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY))
+    Boolean(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY) && !readStoredUser())
   );
   const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false);
 
   const refreshUser = useCallback(async () => {
     const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
     if (!token) {
+      persistStoredUser(null);
       setUser(null);
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!readStoredUser()) {
+      setLoading(true);
+    }
     try {
       const me = await authApi.getMe();
+      persistStoredUser(me);
       setUser(me);
       setSessionExpiredNotice(false);
-    } catch {
-      localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-      setUser(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        persistStoredUser(null);
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -45,18 +78,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     void refreshUser();
+
     const onExpired = () => {
+      persistStoredUser(null);
       setUser(null);
       setSessionExpiredNotice(true);
     };
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === AUTH_TOKEN_STORAGE_KEY) {
+        if (!e.newValue) {
+          persistStoredUser(null);
+          setUser(null);
+        } else {
+          void refreshUser();
+        }
+      }
+    };
+
     window.addEventListener('airza:auth-expired', onExpired);
-    return () => window.removeEventListener('airza:auth-expired', onExpired);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('airza:auth-expired', onExpired);
+      window.removeEventListener('storage', onStorage);
+    };
   }, [refreshUser]);
 
   const login = async (email: string, password: string) => {
     const token = await authApi.login({ email, password });
     localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token.access_token);
     const me = await authApi.getMe();
+    persistStoredUser(me);
     setUser(me);
     setSessionExpiredNotice(false);
   };
@@ -71,9 +123,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)) {
         await authApi.logout();
       }
+    } catch {
+      // Clear local session even if server logout request fails
     } finally {
       localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      persistStoredUser(null);
       setUser(null);
+      setSessionExpiredNotice(false);
     }
   };
 

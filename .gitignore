@@ -1,4 +1,6 @@
-# Dependencies
+# ==========================================
+# NODE.JS / FRONTEND
+# ==========================================
 node_modules/
 .pnp
 .pnp.js
@@ -7,24 +9,80 @@ node_modules/
 dist/
 build/
 .vite/
+coverage/
 
-# Python / FastAPI
+# ==========================================
+# PYTHON / FASTAPI BACKEND
+# ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
+
+# Virtual environments
 .venv/
 venv/
 env/
+
+# Testing and linting
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
+.tox/
 
-# Environment & local config
+# ==========================================
+# ENVIRONMENT VARIABLES & SECRETS
+# ==========================================
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# Logs & OS files
+.dev_jwt_secret
+*.pem
+*.key
+
+# ==========================================
+# DATABASE / LOCAL DATA
+# ==========================================
+*.sqlite
+*.sqlite3
+*.db
+
+# ==========================================
+# ML MODELS / GENERATED ARTIFACTS
+# ==========================================
+# Ignore generated model files
+*.pkl
+*.joblib
+*.h5
+*.keras
+*.pt
+*.pth
+*.onnx
+
+# ==========================================
+# LOGS / TEMPORARY FILES
+# ==========================================
 *.log
+logs/
+tmp/
+temp/
+
+# ==========================================
+# IDE / OS FILES
+# ==========================================
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# ==========================================
+# JUPYTER
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# TEST / CACHE
+# ==========================================
+.cache/

@@ -8,7 +8,10 @@ from app.api.v1.endpoints.anomalies import router as anomalies_router
 from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.dashboard import router as dashboard_router
 from app.api.v1.endpoints.data_availability import router as data_availability_router
+from app.api.v1.endpoints.exposure import router as exposure_router
 from app.api.v1.endpoints.forecast import router as forecast_router
+from app.api.v1.endpoints.household import router as household_router
+from app.api.v1.endpoints.impact import router as impact_router
 from app.api.v1.endpoints.ingestion import router as ingestion_router
 from app.api.v1.endpoints.location import router as location_router
 from app.api.v1.endpoints.ml import router as ml_router
@@ -66,6 +69,9 @@ app.include_router(anomalies_router, prefix="/api/v1")
 app.include_router(ml_router, prefix="/api/v1")
 app.include_router(indoor_router, prefix="/api/v1")
 app.include_router(purifier_router, prefix="/api/v1")
+app.include_router(exposure_router, prefix="/api/v1")
+app.include_router(household_router, prefix="/api/v1")
+app.include_router(impact_router, prefix="/api/v1")
 
 
 @app.get("/health")

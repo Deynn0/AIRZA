@@ -12,6 +12,9 @@ import { HistoricalAnalysisPage } from './pages/HistoricalAnalysisPage';
 import { ForecastsPage } from './pages/ForecastsPage';
 import { AnomalyDetectionPage } from './pages/AnomalyDetectionPage';
 import { IndoorSimulatorPage } from './pages/IndoorSimulatorPage';
+import { PersonalExposurePage } from './pages/PersonalExposurePage';
+import { HouseholdIntelligencePage } from './pages/HouseholdIntelligencePage';
+import { ImpactTrackerPage } from './pages/ImpactTrackerPage';
 import { UnavailableFeaturePage } from './pages/UnavailableFeaturePage';
 import { AuthPage } from './pages/AuthPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -99,11 +102,11 @@ export function App() {
       case '/indoor':
         return <IndoorSimulatorPage />;
       case '/exposure':
-        return <UnavailableFeaturePage featureId="exposure" />;
+        return <PersonalExposurePage />;
       case '/household':
-        return <UnavailableFeaturePage featureId="household" />;
+        return <HouseholdIntelligencePage />;
       case '/impact':
-        return <UnavailableFeaturePage featureId="impact" />;
+        return <ImpactTrackerPage />;
       case '/copilot':
         return <UnavailableFeaturePage featureId="copilot" />;
       case '/profile':

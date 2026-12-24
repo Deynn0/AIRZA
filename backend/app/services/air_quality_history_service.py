@@ -230,6 +230,7 @@ async def get_historical_air_quality(
         },
         "availability": {
             "cache_status": availability["cache_status"],
+            "data_freshness": availability.get("data_freshness"),
             "available_date_ranges": availability["available_date_ranges"],
             "missing_date_ranges": availability["missing_date_ranges"],
             "available_pollutants": availability["available_pollutants"],

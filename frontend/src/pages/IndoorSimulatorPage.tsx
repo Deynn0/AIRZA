@@ -1,12 +1,158 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Fan, ShieldCheck } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Fan,
+  Minus,
+  Plus,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import { airQualityApi } from '../api/airQualityApi';
 import { purifierApi } from '../api/purifierApi';
-import { TimeSeriesChart } from '../components/charts/TimeSeriesChart';
+import { buildCacheKey, cachedFetch } from '../api/queryCache';
+import { IndoorTrajectoryChart } from '../components/charts/IndoorTrajectoryChart';
 import { KpiCard } from '../components/common/KpiCard';
 import { ErrorState, LoadingSkeleton } from '../components/common/StateViews';
 import { useLocationContext } from '../context/LocationContext';
-import type { IndoorSimulateData, PurifierRecommendData } from '../types/api';
+import { POPULAR_PURIFIERS } from '../data/popularPurifiers';
+import type { IndoorSimulateData } from '../types/api';
+
+const ROOM_PRESETS = [
+  { id: 'study', label: 'Study', sub: '10×9 ft', length: 10, width: 9 },
+  { id: 'bedroom', label: 'Bedroom', sub: '15×12 ft', length: 15, width: 12 },
+  { id: 'living', label: 'Living room', sub: '18×14 ft', length: 18, width: 14 },
+] as const;
+
+const OUTDOOR_PRESETS = [
+  { label: 'Good', value: 20 },
+  { label: 'Moderate', value: 48 },
+  { label: 'Poor', value: 120 },
+  { label: 'Very poor', value: 250 },
+] as const;
+
+interface StepperInputProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit: string;
+  onChange: (next: number) => void;
+}
+
+const StepperInput: React.FC<StepperInputProps> = ({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit,
+  onChange,
+}) => {
+  const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n * 10) / 10));
+  return (
+    <div className="field">
+      <span>
+        {label} ({unit})
+      </span>
+      <div className="stepper-control">
+        <button
+          type="button"
+          className="stepper-btn"
+          aria-label={`Decrease ${label}`}
+          disabled={value <= min}
+          onClick={() => onChange(clamp(value - step))}
+        >
+          <Minus size={14} />
+        </button>
+        <input
+          type="number"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          aria-label={label}
+          onChange={(e) => {
+            const parsed = Number(e.target.value);
+            if (!Number.isNaN(parsed)) onChange(clamp(parsed));
+          }}
+        />
+        <button
+          type="button"
+          className="stepper-btn"
+          aria-label={`Increase ${label}`}
+          disabled={value >= max}
+          onClick={() => onChange(clamp(value + step))}
+        >
+          <Plus size={14} />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+interface FloorPlanProps {
+  lengthFt: number;
+  widthFt: number;
+  windowsOpen: boolean;
+}
+
+const RoomFloorPlan: React.FC<FloorPlanProps> = ({ lengthFt, widthFt, windowsOpen }) => {
+  const maxBoxW = 210;
+  const maxBoxH = 120;
+  const ratio = Math.min(maxBoxW / Math.max(1, lengthFt), maxBoxH / Math.max(1, widthFt));
+  const rectW = Math.max(48, Math.round(lengthFt * ratio));
+  const rectH = Math.max(36, Math.round(widthFt * ratio));
+  const x = Math.round((260 - rectW) / 2);
+  const y = Math.round((154 - rectH) / 2);
+
+  return (
+    <div className="floorplan-box">
+      <svg
+        viewBox="0 0 260 154"
+        className="floorplan-svg"
+        role="img"
+        aria-label={`Room floor plan ${lengthFt} by ${widthFt} feet with windows ${windowsOpen ? 'open' : 'closed'}`}
+      >
+        <rect
+          x={x}
+          y={y}
+          width={rectW}
+          height={rectH}
+          rx={4}
+          fill="#0d1522"
+          stroke="#3cc3e0"
+          strokeWidth={2}
+        />
+
+        {/* Window on top wall */}
+        <line
+          x1={x + rectW * 0.3}
+          y1={y}
+          x2={x + rectW * 0.7}
+          y2={y}
+          stroke={windowsOpen ? '#050608' : '#93d5ea'}
+          strokeWidth={windowsOpen ? 4 : 3}
+        />
+        {windowsOpen && (
+          <g stroke="#3cc3e0" strokeWidth={1.4} strokeDasharray="3 2">
+            <line x1={x + rectW * 0.42} y1={y - 10} x2={x + rectW * 0.42} y2={y + 12} />
+            <line x1={x + rectW * 0.58} y1={y - 10} x2={x + rectW * 0.58} y2={y + 12} />
+          </g>
+        )}
+
+        <text x={130} y={y + rectH / 2 + 4} textAnchor="middle" fill="#f1f3f5" fontSize="11.5" fontWeight={600}>
+          {Math.round(lengthFt * widthFt)} sq ft
+        </text>
+        <text x={130} y={y + rectH + 15} textAnchor="middle" fill="#9aa1ab" fontSize="10.5">
+          {lengthFt} ft × {widthFt} ft · Window {windowsOpen ? 'open' : 'closed'}
+        </text>
+      </svg>
+    </div>
+  );
+};
 
 export const IndoorSimulatorPage: React.FC = () => {
   const { location } = useLocationContext();
@@ -15,91 +161,95 @@ export const IndoorSimulatorPage: React.FC = () => {
   const [roomWidthFt, setRoomWidthFt] = useState(12);
   const [roomHeightFt, setRoomHeightFt] = useState(9.5);
   const [outdoorPm25, setOutdoorPm25] = useState<number>(85);
-  const [safeTarget, setSafeTarget] = useState<number>(35);
   const [windowsOpen, setWindowsOpen] = useState(false);
+
+  // Advanced settings
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [ventilationType, setVentilationType] = useState<'natural' | 'mechanical' | 'mixed'>('natural');
-  const [purifierCadr, setPurifierCadr] = useState<number>(0);
   const [occupants, setOccupants] = useState<number>(2);
   const [cookingInside, setCookingInside] = useState(false);
   const [smokingInside, setSmokingInside] = useState(false);
-  const [budgetTier, setBudgetTier] = useState<'any' | 'budget' | 'mid' | 'premium'>('any');
-  const [durationMinutes, setDurationMinutes] = useState(60);
+  const [safeTarget, setSafeTarget] = useState<number>(35);
+  const [purifierCadr, setPurifierCadr] = useState<number>(360);
 
-  const [simData, setSimData] = useState<IndoorSimulateData | null>(null);
-  const [recData, setRecData] = useState<PurifierRecommendData | null>(null);
+  const [missingImages, setMissingImages] = useState<Record<string, boolean>>({});
+  const [baselineSim, setBaselineSim] = useState<IndoorSimulateData | null>(null);
+  const [purifierSim, setPurifierSim] = useState<IndoorSimulateData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const roomAreaSqft = Math.max(40, Math.min(3000, Number((roomLengthFt * roomWidthFt).toFixed(1))));
 
-  // Seed outdoor PM2.5 from live backend air quality when location changes
+  // Default to live outdoor PM2.5 when available
   useEffect(() => {
-    const ctrl = new AbortController();
-    void airQualityApi
-      .getCurrent(
-        {
+    let cancelled = false;
+    const key = buildCacheKey('air-quality-current', {
+      latitude: location.latitude,
+      longitude: location.longitude,
+      city: location.city ?? location.name,
+    });
+    void cachedFetch(
+      key,
+      () =>
+        airQualityApi.getCurrent({
           latitude: location.latitude,
           longitude: location.longitude,
           city: location.city ?? location.name,
-        },
-        ctrl.signal
-      )
+        }),
+      { ttlMs: 3 * 60 * 1000 }
+    )
       .then((res) => {
-        if (!ctrl.signal.aborted && typeof res.pollutants?.pm25 === 'number') {
+        if (!cancelled && typeof res.pollutants?.pm25 === 'number') {
           setOutdoorPm25(Math.round(res.pollutants.pm25));
         }
       })
       .catch(() => undefined);
-    return () => ctrl.abort();
+    return () => {
+      cancelled = true;
+    };
   }, [location.latitude, location.longitude, location.city, location.name]);
 
   const runSimulation = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
       setError(null);
+      const commonPayload = {
+        outdoor_pm25: outdoorPm25,
+        room_area_sqft: roomAreaSqft,
+        ceiling_height_ft: roomHeightFt,
+        windows_open: windowsOpen,
+        windows_count: 1,
+        ventilation_type: ventilationType,
+        occupants,
+        cooking_inside: cookingInside,
+        smoking_inside: smokingInside,
+        safe_pm25_target: safeTarget,
+        duration_minutes: 60,
+      };
+
       try {
-        const [simRes, recRes] = await Promise.all([
-          purifierApi.simulateIndoor(
-            {
-              outdoor_pm25: outdoorPm25,
-              room_area_sqft: roomAreaSqft,
-              ceiling_height_ft: roomHeightFt,
-              windows_open: windowsOpen,
-              windows_count: 1,
-              ventilation_type: ventilationType,
-              purifier_cadr: purifierCadr,
-              occupants,
-              cooking_inside: cookingInside,
-              smoking_inside: smokingInside,
-              safe_pm25_target: safeTarget,
-              duration_minutes: durationMinutes,
-            },
+        if (purifierCadr <= 0) {
+          const baseRes = await purifierApi.simulateIndoor(
+            { ...commonPayload, purifier_cadr: 0 },
             signal
-          ),
-          purifierApi.recommendPurifiers(
-            {
-              outdoor_pm25: outdoorPm25,
-              room_area_sqft: roomAreaSqft,
-              ceiling_height_ft: roomHeightFt,
-              windows_open: windowsOpen,
-              windows_count: 1,
-              ventilation_type: ventilationType,
-              occupants,
-              cooking_inside: cookingInside,
-              smoking_inside: smokingInside,
-              safe_pm25_target: safeTarget,
-              budget_tier: budgetTier,
-            },
-            signal
-          ),
-        ]);
-        if (!signal?.aborted) {
-          setSimData(simRes.data);
-          setRecData(recRes.data);
+          );
+          if (!signal?.aborted) {
+            setBaselineSim(baseRes.data);
+            setPurifierSim(baseRes.data);
+          }
+        } else {
+          const [baseRes, purRes] = await Promise.all([
+            purifierApi.simulateIndoor({ ...commonPayload, purifier_cadr: 0 }, signal),
+            purifierApi.simulateIndoor({ ...commonPayload, purifier_cadr: purifierCadr }, signal),
+          ]);
+          if (!signal?.aborted) {
+            setBaselineSim(baseRes.data);
+            setPurifierSim(purRes.data);
+          }
         }
       } catch (err) {
         if ((err as Error)?.name !== 'AbortError' && !signal?.aborted) {
-          setError(err instanceof Error ? err.message : 'Indoor simulation failed.');
+          setError(err instanceof Error ? err.message : 'Unable to run indoor air simulation.');
         }
       } finally {
         if (!signal?.aborted) setLoading(false);
@@ -111,13 +261,11 @@ export const IndoorSimulatorPage: React.FC = () => {
       roomHeightFt,
       windowsOpen,
       ventilationType,
-      purifierCadr,
       occupants,
       cookingInside,
       smokingInside,
       safeTarget,
-      durationMinutes,
-      budgetTier,
+      purifierCadr,
     ]
   );
 
@@ -130,315 +278,323 @@ export const IndoorSimulatorPage: React.FC = () => {
     };
   }, [runSimulation]);
 
-  const timelineSeries = useMemo(() => {
-    const pts = simData?.timeline ?? [];
-    return [
-      {
-        id: 'indoor-pm25',
-        name: 'Indoor PM2.5',
-        color: '#059669',
-        unit: 'µg/m³',
-        points: pts.map((p) => ({
-          timestamp: String(p.minute),
-          label: `${p.minute}m`,
-          value: p.pm25,
-          secondary: `NAQI ${p.aqi}`,
-        })),
-      },
-      {
-        id: 'indoor-pm10',
-        name: 'Indoor PM10',
-        color: '#0284c7',
-        unit: 'µg/m³',
-        points: pts.map((p) => ({
-          timestamp: String(p.minute),
-          label: `${p.minute}m`,
-          value: p.pm10,
-        })),
-      },
-    ];
-  }, [simData]);
+  const meetsTarget = useMemo(() => {
+    if (!purifierSim) return false;
+    return purifierSim.final_pm25 <= safeTarget;
+  }, [purifierSim, safeTarget]);
+
+  const verdictText = useMemo(() => {
+    if (!purifierSim) return null;
+    if (meetsTarget) {
+      return purifierSim.time_to_safe_minutes != null
+        ? `Safe: Your room reaches ${safeTarget} µg/m³ in ${purifierSim.time_to_safe_minutes} minutes.`
+        : `Safe: Indoor air stays at or below your ${safeTarget} µg/m³ target.`;
+    }
+    return purifierCadr === 0
+      ? `Above target (${purifierSim.final_pm25} µg/m³ after 1 hour). Try selecting a purifier below.`
+      : `Still above your ${safeTarget} µg/m³ target after 1 hour. Try a higher-CADR purifier or closing windows.`;
+  }, [purifierSim, meetsTarget, safeTarget, purifierCadr]);
 
   return (
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <span className="page-eyebrow">
-            Indoor Air &amp; Purifier Engine · /api/v1/indoor/simulate &amp; /purifier/recommend
-          </span>
-          <h1>Indoor Air Quality Simulator</h1>
-          <p>
-            Single-zone mass-balance physics and CADR sizing calculated directly by the FastAPI backend.
-          </p>
+          <span className="page-eyebrow">Indoor Air Simulator · {location.name}</span>
+          <h1>Is your room&apos;s air safe?</h1>
+          <p>Set your room, then try a purifier.</p>
         </div>
       </div>
 
       {error && <ErrorState message={error} onRetry={() => void runSimulation()} />}
 
       <div className="two-col-grid">
-        {/* Room & Source Configuration */}
+        {/* Your room card */}
         <div className="surface-card">
-          <h3>Room Dimensions &amp; Air Parameters</h3>
-          <div className="form-grid-3" style={{ marginTop: 14 }}>
-            <label className="field">
-              <span>Length (ft)</span>
-              <input
-                type="number"
-                min={6}
-                max={80}
+          <h3>Your room</h3>
+
+          <div className="form-stack" style={{ marginTop: 12 }}>
+            <div className="field">
+              <span>Room preset</span>
+              <div className="toggle-chips-row">
+                {ROOM_PRESETS.map((preset) => {
+                  const active = roomLengthFt === preset.length && roomWidthFt === preset.width;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => {
+                        setRoomLengthFt(preset.length);
+                        setRoomWidthFt(preset.width);
+                      }}
+                    >
+                      {preset.label} ({preset.sub})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <RoomFloorPlan lengthFt={roomLengthFt} widthFt={roomWidthFt} windowsOpen={windowsOpen} />
+
+            <div className="form-grid-3">
+              <StepperInput
+                label="Length"
                 value={roomLengthFt}
-                onChange={(e) => setRoomLengthFt(Math.max(6, Number(e.target.value)))}
-              />
-            </label>
-            <label className="field">
-              <span>Width (ft)</span>
-              <input
-                type="number"
                 min={6}
                 max={80}
-                value={roomWidthFt}
-                onChange={(e) => setRoomWidthFt(Math.max(6, Number(e.target.value)))}
+                step={1}
+                unit="ft"
+                onChange={setRoomLengthFt}
               />
-            </label>
-            <label className="field">
-              <span>Height (ft)</span>
-              <input
-                type="number"
+              <StepperInput
+                label="Width"
+                value={roomWidthFt}
+                min={6}
+                max={80}
+                step={1}
+                unit="ft"
+                onChange={setRoomWidthFt}
+              />
+              <StepperInput
+                label="Height"
+                value={roomHeightFt}
                 min={6}
                 max={25}
                 step={0.5}
-                value={roomHeightFt}
-                onChange={(e) => setRoomHeightFt(Math.max(6, Number(e.target.value)))}
+                unit="ft"
+                onChange={setRoomHeightFt}
               />
-            </label>
-          </div>
+            </div>
 
-          <div className="form-grid-3" style={{ marginTop: 12 }}>
-            <label className="field">
-              <span>Outdoor PM2.5 (µg/m³)</span>
-              <input
-                type="number"
-                min={0}
-                max={1000}
-                value={outdoorPm25}
-                onChange={(e) => setOutdoorPm25(Math.max(0, Number(e.target.value)))}
-              />
-            </label>
-            <label className="field">
-              <span>Target PM2.5 (µg/m³)</span>
-              <input
-                type="number"
-                min={5}
-                max={250}
-                value={safeTarget}
-                onChange={(e) => setSafeTarget(Math.max(5, Number(e.target.value)))}
-              />
-            </label>
-            <label className="field">
-              <span>Existing CADR (m³/h, optional)</span>
-              <input
-                type="number"
-                min={0}
-                max={1500}
-                step={20}
-                value={purifierCadr}
-                onChange={(e) => setPurifierCadr(Math.max(0, Number(e.target.value)))}
-              />
-            </label>
-          </div>
+            <div className="field">
+              <span>Outdoor air (PM2.5: {outdoorPm25} µg/m³)</span>
+              <div className="toggle-chips-row">
+                {OUTDOOR_PRESETS.map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    className={`btn btn-sm ${outdoorPm25 === opt.value ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setOutdoorPm25(opt.value)}
+                  >
+                    {opt.label} ({opt.value})
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          <div className="form-grid-3" style={{ marginTop: 12 }}>
-            <label className="field">
-              <span>Ventilation Type</span>
-              <select
-                value={ventilationType}
-                onChange={(e) =>
-                  setVentilationType(e.target.value as 'natural' | 'mechanical' | 'mixed')
-                }
+            <div className="field">
+              <span>Windows</span>
+              <div className="toggle-chips-row">
+                <button
+                  type="button"
+                  className={`btn btn-sm ${!windowsOpen ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setWindowsOpen(false)}
+                >
+                  Closed
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${windowsOpen ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setWindowsOpen(true)}
+                >
+                  Open
+                </button>
+              </div>
+            </div>
+
+            <div className="advanced-disclosure">
+              <button
+                type="button"
+                className="advanced-disclosure__btn"
+                aria-expanded={advancedOpen}
+                onClick={() => setAdvancedOpen((v) => !v)}
               >
-                <option value="natural">Natural</option>
-                <option value="mechanical">Mechanical</option>
-                <option value="mixed">Mixed</option>
-              </select>
-            </label>
-            <label className="field">
-              <span>Occupants</span>
-              <input
-                type="number"
-                min={0}
-                max={25}
-                value={occupants}
-                onChange={(e) => setOccupants(Math.max(0, Number(e.target.value)))}
-              />
-            </label>
-            <label className="field">
-              <span>Duration (min)</span>
-              <select
-                value={durationMinutes}
-                onChange={(e) => setDurationMinutes(Number(e.target.value))}
-              >
-                <option value={60}>60 min</option>
-                <option value={120}>120 min</option>
-                <option value={240}>240 min</option>
-              </select>
-            </label>
-          </div>
+                <span>Advanced settings</span>
+                {advancedOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
 
-          <div className="toggle-chips-row" style={{ marginTop: 14 }}>
-            <button
-              type="button"
-              className={`btn btn-sm ${windowsOpen ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setWindowsOpen((v) => !v)}
-            >
-              Windows: {windowsOpen ? 'Open' : 'Closed'}
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${cookingInside ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setCookingInside((v) => !v)}
-            >
-              Cooking Inside: {cookingInside ? 'Yes' : 'No'}
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${smokingInside ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setSmokingInside((v) => !v)}
-            >
-              Smoking Inside: {smokingInside ? 'Yes' : 'No'}
-            </button>
+              {advancedOpen && (
+                <div className="advanced-disclosure__body">
+                  <div className="form-grid-3">
+                    <label className="field">
+                      <span>Ventilation type</span>
+                      <select
+                        value={ventilationType}
+                        onChange={(e) =>
+                          setVentilationType(e.target.value as 'natural' | 'mechanical' | 'mixed')
+                        }
+                      >
+                        <option value="natural">Natural</option>
+                        <option value="mechanical">Mechanical</option>
+                        <option value="mixed">Mixed</option>
+                      </select>
+                    </label>
+
+                    <label className="field">
+                      <span>Occupants</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={25}
+                        value={occupants}
+                        onChange={(e) => setOccupants(Math.max(0, Number(e.target.value) || 0))}
+                      />
+                    </label>
+
+                    <label className="field">
+                      <span>Target PM2.5 (µg/m³)</span>
+                      <input
+                        type="number"
+                        min={5}
+                        max={250}
+                        value={safeTarget}
+                        onChange={(e) => setSafeTarget(Math.max(5, Number(e.target.value) || 35))}
+                      />
+                    </label>
+                  </div>
+
+                  <label className="field">
+                    <span>Existing CADR (m³/h)</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={1500}
+                      step={10}
+                      value={purifierCadr}
+                      onChange={(e) => setPurifierCadr(Math.max(0, Number(e.target.value) || 0))}
+                    />
+                  </label>
+
+                  <div className="toggle-chips-row">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${cookingInside ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => setCookingInside((v) => !v)}
+                    >
+                      Cooking inside: {cookingInside ? 'Yes' : 'No'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${smokingInside ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => setSmokingInside((v) => !v)}
+                    >
+                      Smoking inside: {smokingInside ? 'Yes' : 'No'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Simulation KPIs & Chart */}
+        {/* Result card & Chart */}
         <div className="page-stack">
-          <div className="kpi-grid">
-            <KpiCard
-              label="Room Volume"
-              value={simData ? simData.room_volume_m3 : '—'}
-              unit="m³"
-              subtitle={`${roomAreaSqft} sq ft × ${roomHeightFt} ft`}
-            />
-            <KpiCard
-              label="Required CADR"
-              value={
-                recData
-                  ? `${recData.sizing.minimum_cadr_m3_hr}–${recData.sizing.optimal_cadr_m3_hr}`
-                  : '—'
-              }
-              unit="m³/h"
-              subtitle={recData ? `Target ACH: ${recData.sizing.target_ach}×/hr` : ''}
-            />
-            <KpiCard
-              label={`Indoor PM2.5 (${durationMinutes}m)`}
-              value={simData ? simData.final_pm25 : '—'}
-              unit="µg/m³"
-              subtitle={simData?.ventilation_verdict ?? ''}
-            />
-            <KpiCard
-              label="Time to Target"
-              value={
-                simData?.time_to_safe_minutes != null
-                  ? `${simData.time_to_safe_minutes} min`
-                  : 'Not Reached'
-              }
-              subtitle={`Target ≤ ${safeTarget} µg/m³`}
-            />
+          <div className="surface-card">
+            <div className="card-header-row">
+              <h3>Result</h3>
+              {purifierSim && (
+                <span className={`status-pill ${meetsTarget ? 'status-pill--live' : ''}`}>
+                  {meetsTarget ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
+                  <span style={{ marginLeft: 4 }}>{meetsTarget ? 'Meets target' : 'Above target'}</span>
+                </span>
+              )}
+            </div>
+
+            {verdictText && (
+              <p style={{ marginTop: 8, fontSize: 14, color: 'var(--text-primary)' }}>{verdictText}</p>
+            )}
+
+            <div className="kpi-grid" style={{ marginTop: 14 }}>
+              <KpiCard
+                label="After 1 hr (No purifier)"
+                value={baselineSim ? baselineSim.final_pm25 : '—'}
+                unit="µg/m³"
+                subtitle="Baseline room air"
+              />
+              <KpiCard
+                label="After 1 hr (With purifier)"
+                value={purifierSim ? purifierSim.final_pm25 : '—'}
+                unit="µg/m³"
+                subtitle={purifierCadr > 0 ? `CADR ${purifierCadr} m³/h` : 'No purifier selected'}
+              />
+              <KpiCard
+                label="Time to reach target"
+                value={
+                  purifierSim?.time_to_safe_minutes != null
+                    ? `${purifierSim.time_to_safe_minutes} min`
+                    : 'Not reached'
+                }
+                subtitle={`Target ≤ ${safeTarget} µg/m³`}
+              />
+            </div>
           </div>
 
-          {loading && !simData ? (
-            <LoadingSkeleton rows={2} height={110} />
+          {loading && !purifierSim ? (
+            <LoadingSkeleton rows={2} height={130} />
           ) : (
-            <TimeSeriesChart
-              title="Simulated Indoor Particulate Trajectory"
-              subtitle={simData?.guidance}
-              yAxisLabel="µg/m³"
-              series={timelineSeries}
+            <IndoorTrajectoryChart
+              noPurifierTimeline={baselineSim?.timeline ?? []}
+              withPurifierTimeline={purifierSim?.timeline ?? []}
+              safeTarget={safeTarget}
+              hasPurifier={purifierCadr > 0}
             />
           )}
         </div>
       </div>
 
-      {/* Backend Purifier Recommendations */}
-      {recData && (
-        <div className="surface-card">
-          <div className="card-header-row">
-            <div>
-              <h3>Backend Purifier Sizing &amp; Recommendations</h3>
-              <p className="card-sub">
-                {recData.summary}
-                {recData.baseline_no_purifier_pm25 != null
-                  ? ` · Unpurified baseline: ${recData.baseline_no_purifier_pm25} µg/m³`
-                  : ''}
-              </p>
-            </div>
-            <select
-              value={budgetTier}
-              onChange={(e) =>
-                setBudgetTier(e.target.value as 'any' | 'budget' | 'mid' | 'premium')
-              }
-              aria-label="Budget tier"
-            >
-              <option value="any">All Tiers</option>
-              <option value="budget">Budget</option>
-              <option value="mid">Mid-Range</option>
-              <option value="premium">Premium</option>
-            </select>
-          </div>
+      {/* Try a popular purifier */}
+      <div className="surface-card">
+        <h3>Try a popular purifier</h3>
+        <p className="card-sub">Select a purifier to compare its 1-hour impact against no purifier.</p>
 
-          <div className="chip-wrap" style={{ marginTop: 10 }}>
-            {recData.filter_requirements.map((req) => (
-              <span key={req} className="info-chip">
-                <ShieldCheck size={12} /> {req}
-              </span>
-            ))}
-          </div>
-
-          <div className="purifier-grid" style={{ marginTop: 16 }}>
-            {recData.recommendations.map((rec) => {
-              const active = purifierCadr === rec.cadr_m3_hr;
-              return (
-                <div key={rec.id} className={`purifier-card ${active ? 'is-selected' : ''}`}>
-                  <div className="purifier-card__top">
-                    <span className="status-pill status-pill--live">{rec.match_score}% Match</span>
-                    <span className="mono-cell">{rec.price_band_inr}</span>
-                  </div>
-                  <h4>{rec.name}</h4>
-                  <p className="card-sub">{rec.filter_stack}</p>
-                  <dl className="detail-dl">
-                    <div>
-                      <dt>CADR</dt>
-                      <dd className="mono-cell">{rec.cadr_m3_hr} m³/h</dd>
+        <div className="popular-purifier-grid" style={{ marginTop: 14 }}>
+          {POPULAR_PURIFIERS.map((item) => {
+            const selected = purifierCadr === item.cadr_m3_hr;
+            const showPlaceholder = !item.imagePath || missingImages[item.id];
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`popular-purifier-card ${selected ? 'is-selected' : ''}`}
+                aria-pressed={selected}
+                onClick={() => setPurifierCadr(item.cadr_m3_hr)}
+              >
+                <div className="popular-purifier-card__media">
+                  {showPlaceholder ? (
+                    <div className="popular-purifier-card__placeholder" aria-hidden="true">
+                      <Fan size={28} />
                     </div>
-                    <div>
-                      <dt>Effective ACH</dt>
-                      <dd className="mono-cell">{rec.effective_ach}×/hr</dd>
-                    </div>
-                    <div>
-                      <dt>60m PM2.5</dt>
-                      <dd className="mono-cell">{rec.projected_60min_pm25} µg/m³</dd>
-                    </div>
-                    <div>
-                      <dt>Noise / Power</dt>
-                      <dd className="mono-cell">
-                        {rec.noise_db_range} · {rec.power_watts}W
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="card-sub">{rec.recommended_schedule}</p>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => setPurifierCadr(rec.cadr_m3_hr)}
-                  >
-                    {active ? <Check size={13} /> : <Fan size={13} />}
-                    <span>{active ? 'Applied to Simulator' : 'Simulate This CADR'}</span>
-                  </button>
+                  ) : (
+                    <img
+                      src={item.imagePath!}
+                      alt={item.name}
+                      onError={() =>
+                        setMissingImages((prev) => ({ ...prev, [item.id]: true }))
+                      }
+                    />
+                  )}
                 </div>
-              );
-            })}
-          </div>
+
+                <div className="popular-purifier-card__body">
+                  <strong>{item.name}</strong>
+                  <span className="card-sub">{item.tagline}</span>
+                  <div className="popular-purifier-card__meta">
+                    <span>{item.cadr_m3_hr > 0 ? `${item.cadr_m3_hr} m³/h` : '0 m³/h'}</span>
+                    <span>{item.priceLabel}</span>
+                  </div>
+                </div>
+
+                {selected && (
+                  <span className="popular-purifier-card__badge">
+                    <Check size={12} /> Selected
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
     </div>
   );
 };

@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CloudRain, Database, DownloadCloud, Play, RefreshCw, Thermometer, Wind } from 'lucide-react';
 import { historicalApi } from '../api/historicalApi';
-import { TimeSeriesChart } from '../components/charts/TimeSeriesChart';
+import { buildCacheKey, cachedFetch, getCachedValue, invalidateCache } from '../api/queryCache';
+import { HistoricalDailyChart } from '../components/charts/HistoricalDailyChart';
 import { KpiCard } from '../components/common/KpiCard';
 import { DataCategoryTag, EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateViews';
 import { useLocationContext } from '../context/LocationContext';
 import type {
-  DataAvailabilityResponse,
   HistoricalAirQualityResponse,
   HistoricalWeatherResponse,
   IngestionJobResponse,
@@ -28,79 +28,121 @@ export const HistoricalAnalysisPage: React.FC = () => {
   const [endDate, setEndDate] = useState<string>(() => isoDaysAgo(0));
   const [page, setPage] = useState<number>(1);
 
-  const [availability, setAvailability] = useState<DataAvailabilityResponse | null>(null);
-  const [history, setHistory] = useState<HistoricalAirQualityResponse | null>(null);
-  const [weather, setWeather] = useState<HistoricalWeatherResponse | null>(null);
+  const historyCacheKey = buildCacheKey('air-quality-history', {
+    latitude: location.latitude,
+    longitude: location.longitude,
+    startDate,
+    endDate,
+    pollutant,
+    dataType,
+    aggregation,
+    page,
+  });
+  const weatherCacheKey = buildCacheKey('weather-history', {
+    latitude: location.latitude,
+    longitude: location.longitude,
+    startDate,
+    endDate,
+    aggregation: aggregation === 'raw' ? 'hourly' : aggregation,
+  });
+
+  const [history, setHistory] = useState<HistoricalAirQualityResponse | null>(
+    () => getCachedValue<HistoricalAirQualityResponse>(historyCacheKey) ?? null
+  );
+  const [weather, setWeather] = useState<HistoricalWeatherResponse | null>(
+    () => getCachedValue<HistoricalWeatherResponse>(weatherCacheKey) ?? null
+  );
   const [job, setJob] = useState<IngestionJobResponse | null>(null);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(
+    () => !(getCachedValue(historyCacheKey) && getCachedValue(weatherCacheKey))
+  );
   const [ingesting, setIngesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const availability = history?.availability;
+
   const loadData = useCallback(
-    async (targetPage = page, signal?: AbortSignal) => {
+    async (targetPage = page, force = false, isCancelled?: () => boolean) => {
+      const targetHistoryKey = buildCacheKey('air-quality-history', {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        startDate,
+        endDate,
+        pollutant,
+        dataType,
+        aggregation,
+        page: targetPage,
+      });
+
+      if (!force) {
+        const cachedHist = getCachedValue<HistoricalAirQualityResponse>(targetHistoryKey);
+        const cachedWeather = getCachedValue<HistoricalWeatherResponse>(weatherCacheKey);
+        if (cachedHist && cachedWeather) {
+          setHistory(cachedHist);
+          setWeather(cachedWeather);
+          setLoading(false);
+          setError(null);
+          return;
+        }
+      }
+
       setLoading(true);
       setError(null);
       try {
-        const [availRes, histRes, weatherRes] = await Promise.all([
-          historicalApi.inspectAvailability(
-            {
-              latitude: location.latitude,
-              longitude: location.longitude,
-              start_date: startDate,
-              end_date: endDate,
-              pollutants: [pollutant],
-              data_type: dataType,
-            },
-            signal
+        const [histRes, weatherRes] = await Promise.all([
+          cachedFetch(
+            targetHistoryKey,
+            () =>
+              historicalApi.getAirQualityHistory({
+                latitude: location.latitude,
+                longitude: location.longitude,
+                start_date: startDate,
+                end_date: endDate,
+                pollutants: [pollutant],
+                data_type: dataType,
+                aggregation,
+                ensure_fresh: true,
+                page: targetPage,
+                page_size: 200,
+              }),
+            { ttlMs: 5 * 60 * 1000, force }
           ),
-          historicalApi.getAirQualityHistory(
-            {
-              latitude: location.latitude,
-              longitude: location.longitude,
-              start_date: startDate,
-              end_date: endDate,
-              pollutants: [pollutant],
-              data_type: dataType,
-              aggregation,
-              ensure_fresh: false,
-              page: targetPage,
-              page_size: 200,
-            },
-            signal
-          ),
-          historicalApi.getWeatherHistory(
-            {
-              latitude: location.latitude,
-              longitude: location.longitude,
-              start_date: startDate,
-              end_date: endDate,
-              aggregation: aggregation === 'raw' ? 'hourly' : aggregation,
-              ensure_fresh: false,
-            },
-            signal
+          cachedFetch(
+            weatherCacheKey,
+            () =>
+              historicalApi.getWeatherHistory({
+                latitude: location.latitude,
+                longitude: location.longitude,
+                start_date: startDate,
+                end_date: endDate,
+                aggregation: aggregation === 'raw' ? 'hourly' : aggregation,
+                ensure_fresh: true,
+              }),
+            { ttlMs: 5 * 60 * 1000, force }
           ),
         ]);
-        if (!signal?.aborted) {
-          setAvailability(availRes);
+        if (!isCancelled?.()) {
           setHistory(histRes);
           setWeather(weatherRes);
         }
       } catch (err) {
-        if ((err as Error)?.name !== 'AbortError' && !signal?.aborted) {
+        if ((err as Error)?.name !== 'AbortError' && !isCancelled?.()) {
           setError(err instanceof Error ? err.message : 'Unable to load historical analysis.');
         }
       } finally {
-        if (!signal?.aborted) setLoading(false);
+        if (!isCancelled?.()) setLoading(false);
       }
     },
-    [location.latitude, location.longitude, startDate, endDate, pollutant, dataType, aggregation, page]
+    [location.latitude, location.longitude, startDate, endDate, pollutant, dataType, aggregation, page, weatherCacheKey]
   );
 
   useEffect(() => {
-    const ctrl = new AbortController();
-    void loadData(page, ctrl.signal);
-    return () => ctrl.abort();
+    let cancelled = false;
+    void loadData(page, false, () => cancelled);
+    return () => {
+      cancelled = true;
+    };
   }, [loadData, page]);
 
   const pollJobStatus = async (jobId: string) => {
@@ -131,7 +173,9 @@ export const HistoricalAnalysisPage: React.FC = () => {
       if (ensured.triggered_job_ids[0]) {
         await pollJobStatus(ensured.triggered_job_ids[0]);
       }
-      await loadData(1);
+      invalidateCache('air-quality-history');
+      invalidateCache('weather-history');
+      await loadData(1, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Backfill failed.');
     } finally {
@@ -159,7 +203,9 @@ export const HistoricalAnalysisPage: React.FC = () => {
       if (started.job_id) {
         await pollJobStatus(started.job_id);
       }
-      await loadData(1);
+      invalidateCache('air-quality-history');
+      invalidateCache('weather-history');
+      await loadData(1, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Historical ingestion failed.');
     } finally {
@@ -173,7 +219,9 @@ export const HistoricalAnalysisPage: React.FC = () => {
     try {
       const resumed = await historicalApi.resumeIngestionJob(job.job_id, false);
       setJob(resumed);
-      await loadData(1);
+      invalidateCache('air-quality-history');
+      invalidateCache('weather-history');
+      await loadData(1, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Resume failed.');
     } finally {
@@ -193,24 +241,6 @@ export const HistoricalAnalysisPage: React.FC = () => {
     return Number((sum / points.length).toFixed(1));
   }, [points]);
 
-  const chartSeries = useMemo(
-    () => [
-      {
-        id: 'hist-main',
-        name: `${pollutant} (${aggregation})`,
-        color: '#059669',
-        unit: points[0]?.unit ?? (pollutant === 'CO' ? 'mg/m³' : 'µg/m³'),
-        points: points.map((pt) => ({
-          timestamp: pt.timestamp,
-          label: aggregation === 'daily' ? pt.timestamp.slice(0, 10) : pt.timestamp.slice(0, 16).replace('T', ' '),
-          value: pt.value,
-          secondary: `${pt.provider} · n=${pt.sample_count}`,
-        })),
-      },
-    ],
-    [points, pollutant, aggregation]
-  );
-
   const weatherPoints = weather?.data ?? [];
   const latestWeather = weatherPoints[weatherPoints.length - 1];
 
@@ -228,6 +258,15 @@ export const HistoricalAnalysisPage: React.FC = () => {
         </div>
 
         <div className="header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => void loadData(page, true)}
+            disabled={ingesting || loading}
+          >
+            <RefreshCw size={14} className={loading ? 'spin' : ''} />
+            <span>Refresh</span>
+          </button>
           <button
             type="button"
             className="btn btn-secondary"
@@ -318,7 +357,17 @@ export const HistoricalAnalysisPage: React.FC = () => {
         </div>
       </div>
 
-      {error && <ErrorState message={error} onRetry={() => void loadData(page)} />}
+      {error && <ErrorState message={error} onRetry={() => void loadData(page, true)} />}
+
+      {history?.warnings && history.warnings.length > 0 && (
+        <div className="notice-banner" role="status">
+          <Database size={16} />
+          <div>
+            <strong>Provider Notes</strong>
+            <p style={{ margin: '4px 0 0' }}>{history.warnings.join(' · ')}</p>
+          </div>
+        </div>
+      )}
 
       {job && (
         <div className="notice-banner" role="status">
@@ -345,7 +394,14 @@ export const HistoricalAnalysisPage: React.FC = () => {
         <KpiCard
           label="PostgreSQL Cache Status"
           value={availability?.cache_status ?? '—'}
-          subtitle={`Freshness: ${availability?.data_freshness ?? '—'}`}
+          subtitle={`Freshness: ${
+            availability?.data_freshness ??
+            (history?.is_stale_or_partial
+              ? 'partial / stale'
+              : availability?.cache_status === 'complete_hit'
+                ? 'fresh'
+                : 'missing')
+          }`}
           badge={<DataCategoryTag kind="historical" />}
         />
         <KpiCard
@@ -376,12 +432,13 @@ export const HistoricalAnalysisPage: React.FC = () => {
           message={`No valid PostgreSQL rows exist for ${startDate} to ${endDate}. Click "Ensure Missing Slices" or "Ingest All Sources" to fetch available provider data on demand.`}
         />
       ) : (
-        <TimeSeriesChart
-          title={`${pollutant} Historical Trend (${aggregation})`}
-          subtitle={`Data source: ${dataType.replace('_', ' ')} · Missing intervals remain disconnected`}
-          yAxisLabel={points[0]?.unit ?? 'µg/m³'}
-          series={chartSeries}
-          breakGapMs={(aggregation === 'daily' ? 86400 : 3600) * 1000 * 1.5}
+        <HistoricalDailyChart
+          pollutant={pollutant}
+          dataTypeLabel={dataType.replace('_', ' ')}
+          startDate={startDate}
+          endDate={endDate}
+          unit={points[0]?.unit ?? (pollutant === 'CO' ? 'mg/m³' : 'µg/m³')}
+          points={points}
         />
       )}
 

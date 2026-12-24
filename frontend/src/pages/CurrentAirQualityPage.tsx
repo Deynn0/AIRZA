@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Wind } from 'lucide-react';
 import { airQualityApi } from '../api/airQualityApi';
+import { buildCacheKey, cachedFetch, getCachedValue } from '../api/queryCache';
 import { KpiCard } from '../components/common/KpiCard';
 import { DataCategoryTag, ErrorState, LoadingSkeleton } from '../components/common/StateViews';
 import { PollutantBarChart } from '../components/charts/PollutantBarChart';
@@ -10,40 +11,61 @@ import { formatTimestamp, getSeverityFromCategory, sourceLabel } from '../utils/
 
 export const CurrentAirQualityPage: React.FC = () => {
   const { location, selectedStationId, setSelectedStationId } = useLocationContext();
-  const [data, setData] = useState<CurrentAirQualityResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cacheKey = buildCacheKey('air-quality-current', {
+    latitude: location.latitude,
+    longitude: location.longitude,
+    city: location.city ?? location.name,
+    station_id: selectedStationId ?? undefined,
+  });
+
+  const [data, setData] = useState<CurrentAirQualityResponse | null>(
+    () => getCachedValue<CurrentAirQualityResponse>(cacheKey) ?? null
+  );
+  const [loading, setLoading] = useState<boolean>(() => !getCachedValue(cacheKey));
   const [error, setError] = useState<string | null>(null);
 
   const loadCurrent = useCallback(
-    async (signal?: AbortSignal) => {
+    async (force = false, isCancelled?: () => boolean) => {
+      const cached = !force ? getCachedValue<CurrentAirQualityResponse>(cacheKey) : undefined;
+      if (cached) {
+        setData(cached);
+        setLoading(false);
+        setError(null);
+        return;
+      }
+
       setLoading(true);
       setError(null);
       try {
-        const res = await airQualityApi.getCurrent(
-          {
-            latitude: location.latitude,
-            longitude: location.longitude,
-            city: location.city ?? location.name,
-            station_id: selectedStationId ?? undefined,
-          },
-          signal
+        const res = await cachedFetch(
+          cacheKey,
+          () =>
+            airQualityApi.getCurrent({
+              latitude: location.latitude,
+              longitude: location.longitude,
+              city: location.city ?? location.name,
+              station_id: selectedStationId ?? undefined,
+            }),
+          { ttlMs: 3 * 60 * 1000, force }
         );
-        if (!signal?.aborted) setData(res);
+        if (!isCancelled?.()) setData(res);
       } catch (err) {
-        if ((err as Error)?.name !== 'AbortError' && !signal?.aborted) {
+        if ((err as Error)?.name !== 'AbortError' && !isCancelled?.()) {
           setError(err instanceof Error ? err.message : 'Failed to load current air quality.');
         }
       } finally {
-        if (!signal?.aborted) setLoading(false);
+        if (!isCancelled?.()) setLoading(false);
       }
     },
-    [location.latitude, location.longitude, location.city, location.name, selectedStationId]
+    [cacheKey, location.latitude, location.longitude, location.city, location.name, selectedStationId]
   );
 
   useEffect(() => {
-    const ctrl = new AbortController();
-    void loadCurrent(ctrl.signal);
-    return () => ctrl.abort();
+    let cancelled = false;
+    void loadCurrent(false, () => cancelled);
+    return () => {
+      cancelled = true;
+    };
   }, [loadCurrent]);
 
   if (loading && !data) {
@@ -98,7 +120,7 @@ export const CurrentAirQualityPage: React.FC = () => {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => void loadCurrent()}
+            onClick={() => void loadCurrent(true)}
             disabled={loading}
           >
             <RefreshCw size={14} className={loading ? 'spin' : ''} />
