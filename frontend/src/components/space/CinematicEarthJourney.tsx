@@ -40,6 +40,8 @@ interface CinematicEarthJourneyProps {
   dashError: string | null;
   animatedAqi: number | null;
   stations: MonitoringStation[];
+  hasSelectedRegion: boolean;
+  onEnterSecondPage: () => void;
   onNavigate: (route: AppRoute) => void;
 }
 
@@ -59,6 +61,8 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
   dashError,
   animatedAqi,
   stations,
+  hasSelectedRegion,
+  onEnterSecondPage,
   onNavigate,
 }) => {
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -80,6 +84,12 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
   const phaseLabelRef = useRef<HTMLSpanElement | null>(null);
   const phaseBarRef = useRef<HTMLDivElement | null>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
+  const onEnterSecondPageRef = useRef(onEnterSecondPage);
+  const enteredSecondPageRef = useRef(false);
+
+  useEffect(() => {
+    onEnterSecondPageRef.current = onEnterSecondPage;
+  }, [onEnterSecondPage]);
 
   const scrollToIndiaAirshed = () => {
     const st = scrollTriggerRef.current;
@@ -96,12 +106,12 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
     });
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
 
     if (trimmed.length === 1) {
-      void onSearchSubmit(e);
+      await onSearchSubmit(e);
       return;
     }
 
@@ -109,9 +119,13 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
       trimmed.length >= 2 &&
       trimmed.toLowerCase() !== location.name.toLowerCase()
     ) {
-      void onSearchSubmit(e);
+      const resolved = await onSearchSubmit(e);
+      if (resolved === false) {
+        return;
+      }
     }
 
+    onQueryChange('');
     scrollToIndiaAirshed();
   };
 
@@ -216,9 +230,16 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
               if (p >= 0.54) {
                 heroLayer.style.pointerEvents = 'none';
                 geoLayer.style.pointerEvents = 'auto';
+                if (!enteredSecondPageRef.current) {
+                  enteredSecondPageRef.current = true;
+                  onEnterSecondPageRef.current();
+                }
               } else {
                 heroLayer.style.pointerEvents = 'auto';
                 geoLayer.style.pointerEvents = 'none';
+                if (enteredSecondPageRef.current && p <= 0.15) {
+                  enteredSecondPageRef.current = false;
+                }
               }
 
               if (phaseBarRef.current) {
@@ -675,20 +696,24 @@ export const CinematicEarthJourney: React.FC<CinematicEarthJourneyProps> = ({
 
             {/* Editorial centered satellite caption below rings */}
             <div ref={satCaptionRef} className="ref-sat-caption">
-              <p>
-                AIRZA · Active Region: <strong>{location.name}</strong> (
-                {location.latitude.toFixed(2)}°N, {location.longitude.toFixed(2)}°E)
-              </p>
-              <p>
-                Source: {sourceLabel(current?.selected_source, current?.source)}
-                {current?.naqi_requirements_met !== false && naqi?.aqi != null
-                  ? ` · NAQI ${naqi.aqi} (${naqi.category || 'Live'})`
-                  : ''}
-              </p>
-              <p className="ref-sat-caption__muted">
-                Earth observation &amp; ground-station airshed intelligence across India. Scroll
-                once to descend to the geographical station map.
-              </p>
+              {hasSelectedRegion && (
+                <>
+                  <p>
+                    AIRZA · Active Region: <strong>{location.name}</strong> (
+                    {location.latitude.toFixed(2)}°N, {location.longitude.toFixed(2)}°E)
+                  </p>
+                  <p>
+                    Source: {sourceLabel(current?.selected_source, current?.source)}
+                    {current?.naqi_requirements_met !== false && naqi?.aqi != null
+                      ? ` · NAQI ${naqi.aqi} (${naqi.category || 'Live'})`
+                      : ''}
+                  </p>
+                  <p className="ref-sat-caption__muted">
+                    Earth observation &amp; ground-station airshed intelligence across India. Scroll
+                    once to descend to the geographical station map.
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>

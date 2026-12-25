@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -38,6 +38,7 @@ export const LandingPage: React.FC<{ onNavigate: (route: AppRoute) => void }> = 
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<LocationCandidate[]>([]);
   const [searchingSug, setSearchingSug] = useState(false);
+  const [hasSelectedRegion, setHasSelectedRegion] = useState(false);
 
   const [dashboard, setDashboard] = useState<DashboardAirQualityResponse | null>(null);
   const [mlStatus, setMlStatus] = useState<MlModelStatusResponse | null>(null);
@@ -120,8 +121,27 @@ export const LandingPage: React.FC<{ onNavigate: (route: AppRoute) => void }> = 
     e.preventDefault();
     setSuggestions([]);
     const resolved = await resolveByQuery(query);
-    return resolved !== null;
+    if (resolved) {
+      setHasSelectedRegion(true);
+      setQuery('');
+      return true;
+    }
+    return false;
   };
+
+  const handleResolveGps = async () => {
+    const resolved = await resolveByGps();
+    if (resolved) {
+      setHasSelectedRegion(true);
+      setQuery('');
+      setSuggestions([]);
+    }
+  };
+
+  const handleEnterSecondPage = useCallback(() => {
+    setQuery('');
+    setSuggestions([]);
+  }, []);
 
   const current = dashboard?.current_air_quality;
   const naqi = current?.naqi;
@@ -146,17 +166,20 @@ export const LandingPage: React.FC<{ onNavigate: (route: AppRoute) => void }> = 
         resolving={resolving}
         resolutionError={resolutionError}
         onSearchSubmit={handleSearchSubmit}
-        onResolveGps={() => void resolveByGps()}
+        onResolveGps={() => void handleResolveGps()}
         onSelectSuggestion={(item) => {
           setLocationFromCandidate(item, 'resolved');
           setQuery(item.name);
           setSuggestions([]);
+          setHasSelectedRegion(true);
         }}
         dashboard={dashboard}
         loadingDash={loadingDash}
         dashError={dashError}
         animatedAqi={animatedAqi}
         stations={stations}
+        hasSelectedRegion={hasSelectedRegion}
+        onEnterSecondPage={handleEnterSecondPage}
         onNavigate={onNavigate}
       />
 
