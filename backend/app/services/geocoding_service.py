@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import difflib
 import json
 import math
 import time
@@ -226,6 +227,77 @@ async def _query_openmeteo_geocoding(
     return [m for m in mapped if m is not None]
 
 
+_INDIAN_CITY_FALLBACKS: tuple[dict[str, Any], ...] = (
+    {"name": "Ahmedabad", "city": "Ahmedabad", "state": "Gujarat", "latitude": 23.0225, "longitude": 72.5714},
+    {"name": "New Delhi", "city": "New Delhi", "state": "Delhi", "latitude": 28.6139, "longitude": 77.2090},
+    {"name": "Delhi", "city": "Delhi", "state": "Delhi", "latitude": 28.7041, "longitude": 77.1025},
+    {"name": "Mumbai", "city": "Mumbai", "state": "Maharashtra", "latitude": 19.0760, "longitude": 72.8777},
+    {"name": "Bengaluru", "city": "Bengaluru", "state": "Karnataka", "latitude": 12.9716, "longitude": 77.5946},
+    {"name": "Chennai", "city": "Chennai", "state": "Tamil Nadu", "latitude": 13.0827, "longitude": 80.2707},
+    {"name": "Kolkata", "city": "Kolkata", "state": "West Bengal", "latitude": 22.5726, "longitude": 88.3639},
+    {"name": "Hyderabad", "city": "Hyderabad", "state": "Telangana", "latitude": 17.3850, "longitude": 78.4867},
+    {"name": "Pune", "city": "Pune", "state": "Maharashtra", "latitude": 18.5204, "longitude": 73.8567},
+    {"name": "Jaipur", "city": "Jaipur", "state": "Rajasthan", "latitude": 26.9124, "longitude": 75.7873},
+    {"name": "Surat", "city": "Surat", "state": "Gujarat", "latitude": 21.1702, "longitude": 72.8311},
+    {"name": "Vadodara", "city": "Vadodara", "state": "Gujarat", "latitude": 22.3072, "longitude": 73.1812},
+    {"name": "Rajkot", "city": "Rajkot", "state": "Gujarat", "latitude": 22.3039, "longitude": 70.8022},
+    {"name": "Gandhinagar", "city": "Gandhinagar", "state": "Gujarat", "latitude": 23.2156, "longitude": 72.6369},
+    {"name": "Lucknow", "city": "Lucknow", "state": "Uttar Pradesh", "latitude": 26.8467, "longitude": 80.9462},
+    {"name": "Kanpur", "city": "Kanpur", "state": "Uttar Pradesh", "latitude": 26.4499, "longitude": 80.3319},
+    {"name": "Nagpur", "city": "Nagpur", "state": "Maharashtra", "latitude": 21.1458, "longitude": 79.0882},
+    {"name": "Indore", "city": "Indore", "state": "Madhya Pradesh", "latitude": 22.7196, "longitude": 75.8577},
+    {"name": "Bhopal", "city": "Bhopal", "state": "Madhya Pradesh", "latitude": 23.2599, "longitude": 77.4126},
+    {"name": "Patna", "city": "Patna", "state": "Bihar", "latitude": 25.5941, "longitude": 85.1376},
+    {"name": "Chandigarh", "city": "Chandigarh", "state": "Chandigarh", "latitude": 30.7333, "longitude": 76.7794},
+    {"name": "Kochi", "city": "Kochi", "state": "Kerala", "latitude": 9.9312, "longitude": 76.2673},
+    {"name": "Visakhapatnam", "city": "Visakhapatnam", "state": "Andhra Pradesh", "latitude": 17.6868, "longitude": 83.2185},
+    {"name": "Bhubaneswar", "city": "Bhubaneswar", "state": "Odisha", "latitude": 20.2961, "longitude": 85.8245},
+    {"name": "Guwahati", "city": "Guwahati", "state": "Assam", "latitude": 26.1445, "longitude": 91.7362},
+    {"name": "Varanasi", "city": "Varanasi", "state": "Uttar Pradesh", "latitude": 25.3176, "longitude": 82.9739},
+    {"name": "Agra", "city": "Agra", "state": "Uttar Pradesh", "latitude": 27.1767, "longitude": 78.0081},
+    {"name": "Noida", "city": "Noida", "state": "Uttar Pradesh", "latitude": 28.5355, "longitude": 77.3910},
+    {"name": "Gurugram", "city": "Gurugram", "state": "Haryana", "latitude": 28.4595, "longitude": 77.0266},
+    {"name": "Coimbatore", "city": "Coimbatore", "state": "Tamil Nadu", "latitude": 11.0168, "longitude": 76.9558},
+)
+
+
+def _fuzzy_fallback_candidates(
+    query: str,
+    country_code: str,
+    limit: int,
+) -> list[dict[str, Any]]:
+    """Best-effort typo fallback against major Indian cities when geocoders return nothing."""
+    if country_code.upper() != "IN":
+        return []
+    q_low = query.strip().casefold()
+    if len(q_low) < 3:
+        return []
+
+    by_key = {item["name"].casefold(): item for item in _INDIAN_CITY_FALLBACKS}
+    matches = difflib.get_close_matches(q_low, list(by_key.keys()), n=limit, cutoff=0.68)
+    results: list[dict[str, Any]] = []
+    for m in matches:
+        item = by_key[m]
+        score = round(difflib.SequenceMatcher(None, q_low, m).ratio() * 100.0, 2)
+        results.append(
+            {
+                "name": item["name"],
+                "display_name": f"{item['name']}, {item['state']}, India",
+                "city": item["city"],
+                "district": None,
+                "state": item["state"],
+                "country": "India",
+                "country_code": "IN",
+                "latitude": item["latitude"],
+                "longitude": item["longitude"],
+                "location_type": "city",
+                "provider": "fuzzy_fallback",
+                "relevance_score": score,
+            }
+        )
+    return results
+
+
 async def search_locations(
     query: str,
     limit: int = 5,
@@ -297,6 +369,14 @@ async def search_locations(
                     continue
 
     if not raw_candidates:
+        fuzzy = _fuzzy_fallback_candidates(parsed.primary_term, country_code, limit)
+        if fuzzy:
+            _geo_cache.set(cache_key, fuzzy)
+            return {
+                "query": parsed.raw_query,
+                "cached": False,
+                "results": fuzzy,
+            }
         raise ValueError(f"Location '{parsed.raw_query}' was not found.")
 
     ranked = rank_location_candidates(

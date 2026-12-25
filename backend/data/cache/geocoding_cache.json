@@ -334,25 +334,6 @@
       }
     ]
   },
-  "search:IN:ah:5": {
-    "expires_at": 1798107537.7622368,
-    "payload": [
-      {
-        "name": "Achhnera Junction",
-        "display_name": "Achhnera Junction, Station Road, Achhnera, Kiraoli, Agra, Uttar Pradesh, India",
-        "city": "Achhnera",
-        "district": "Agra",
-        "state": "Uttar Pradesh",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 27.18159,
-        "longitude": 77.758176,
-        "location_type": "railway",
-        "provider": "nominatim",
-        "relevance_score": 42.39
-      }
-    ]
-  },
   "search:IN:ahm:5": {
     "expires_at": 1798107543.6853795,
     "payload": [
@@ -444,53 +425,6 @@
         "location_type": "city",
         "provider": "open_meteo",
         "relevance_score": 123.89
-      }
-    ]
-  },
-  "search:IN:ahmedabad:5": {
-    "expires_at": 1798107545.3662333,
-    "payload": [
-      {
-        "name": "Ahmedabad",
-        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
-        "city": "Ahmedabad",
-        "district": "Ahmad\u0101b\u0101d District",
-        "state": "Gujarat",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 23.02579,
-        "longitude": 72.58727,
-        "location_type": "city",
-        "provider": "open_meteo",
-        "relevance_score": 123.89
-      },
-      {
-        "name": "Ahmedabad",
-        "display_name": "Ahmedabad, Gujarat, India",
-        "city": null,
-        "district": "Ahmedabad",
-        "state": "Gujarat",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 22.745539,
-        "longitude": 72.297491,
-        "location_type": "state_district",
-        "provider": "nominatim",
-        "relevance_score": 118.94
-      },
-      {
-        "name": "Ahmed\u0101b\u0101d",
-        "display_name": "Ahmed\u0101b\u0101d, Rampur, Uttar Pradesh, India",
-        "city": "Ahmed\u0101b\u0101d",
-        "district": "Rampur",
-        "state": "Uttar Pradesh",
-        "country": "India",
-        "country_code": "IN",
-        "latitude": 28.88983,
-        "longitude": 78.99889,
-        "location_type": "town",
-        "provider": "open_meteo",
-        "relevance_score": 59.6
       }
     ]
   },
@@ -655,8 +589,108 @@
       "relevance_score": 100.0
     }
   },
+  "reverse:23.023:72.571": {
+    "expires_at": 1798193196.896809,
+    "payload": {
+      "name": "Kochrab",
+      "display_name": "Kochrab, SabarmatiTaluka, Ahmedabad, Gujarat, 380043, India",
+      "city": null,
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 23.0225,
+      "longitude": 72.5714,
+      "location_type": "suburb",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "reverse:23.026:72.587": {
+    "expires_at": 1798277454.3025818,
+    "payload": {
+      "name": "Historic City of Ahmadabad",
+      "display_name": "Historic City of Ahmadabad, Khadia, Ahmedabad, Gujarat, 380001, India",
+      "city": "Ahmedabad",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "country": "India",
+      "country_code": "IN",
+      "latitude": 23.02579,
+      "longitude": 72.58727,
+      "location_type": "quarter",
+      "provider": "nominatim",
+      "relevance_score": 100.0
+    }
+  },
+  "search:IN:ah:5": {
+    "expires_at": 1798277458.5550373,
+    "payload": [
+      {
+        "name": "Achhnera Junction",
+        "display_name": "Achhnera Junction, Station Road, Achhnera, Kiraoli, Agra, Uttar Pradesh, India",
+        "city": "Achhnera",
+        "district": "Agra",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 27.18159,
+        "longitude": 77.758176,
+        "location_type": "railway",
+        "provider": "nominatim",
+        "relevance_score": 42.39
+      }
+    ]
+  },
+  "search:IN:ahmedabad:5": {
+    "expires_at": 1798277459.3447475,
+    "payload": [
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": "Ahmad\u0101b\u0101d District",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.02579,
+        "longitude": 72.58727,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 123.89
+      },
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Gujarat, India",
+        "city": null,
+        "district": "Ahmedabad",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 22.745539,
+        "longitude": 72.297491,
+        "location_type": "state_district",
+        "provider": "nominatim",
+        "relevance_score": 118.94
+      },
+      {
+        "name": "Ahmed\u0101b\u0101d",
+        "display_name": "Ahmed\u0101b\u0101d, Rampur, Uttar Pradesh, India",
+        "city": "Ahmed\u0101b\u0101d",
+        "district": "Rampur",
+        "state": "Uttar Pradesh",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.88983,
+        "longitude": 78.99889,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 59.6
+      }
+    ]
+  },
   "search:IN:ahmeda:5": {
-    "expires_at": 1798175511.771334,
+    "expires_at": 1798277952.3130484,
     "payload": [
       {
         "name": "Ahmedabad",
@@ -689,7 +723,7 @@
     ]
   },
   "search:IN:ahmedab:5": {
-    "expires_at": 1798175512.0226235,
+    "expires_at": 1798278092.0040822,
     "payload": [
       {
         "name": "Ahmedabad",
@@ -721,25 +755,83 @@
       }
     ]
   },
-  "reverse:23.026:72.587": {
-    "expires_at": 1798188164.8602107,
-    "payload": {
-      "name": "Historic City of Ahmadabad",
-      "display_name": "Historic City of Ahmadabad, Khadia, Ahmedabad, Gujarat, 380001, India",
-      "city": "Ahmedabad",
-      "district": "Ahmedabad",
-      "state": "Gujarat",
-      "country": "India",
-      "country_code": "IN",
-      "latitude": 23.02579,
-      "longitude": 72.58727,
-      "location_type": "quarter",
-      "provider": "nominatim",
-      "relevance_score": 100.0
-    }
+  "search:IN:ahmed:5": {
+    "expires_at": 1798278092.560099,
+    "payload": [
+      {
+        "name": "AHMED",
+        "display_name": "AHMED, 14A, Sharif Lane, Ripon Street, Kolkata, Greater Kolkata, Kolkata, West Bengal, 700014, India",
+        "city": "Kolkata",
+        "district": "Kolkata",
+        "state": "West Bengal",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 22.554235,
+        "longitude": 88.363623,
+        "location_type": "building",
+        "provider": "nominatim",
+        "relevance_score": 95.0
+      },
+      {
+        "name": "ahmed",
+        "display_name": "ahmed, VIBGYOR School Rd., Krushna Nagar, Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India",
+        "city": "Pune",
+        "district": "Pune",
+        "state": "Maharashtra",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 18.471175,
+        "longitude": 73.907225,
+        "location_type": "building",
+        "provider": "nominatim",
+        "relevance_score": 95.0
+      },
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Ahmad\u0101b\u0101d District, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": "Ahmad\u0101b\u0101d District",
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.02579,
+        "longitude": 72.58727,
+        "location_type": "city",
+        "provider": "open_meteo",
+        "relevance_score": 92.89
+      },
+      {
+        "name": "Ahmedgarh",
+        "display_name": "Ahmedgarh, Malerkotla, Punjab, India",
+        "city": "Ahmedgarh",
+        "district": "Malerkotla",
+        "state": "Punjab",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 30.67731,
+        "longitude": 75.82633,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 89.19
+      },
+      {
+        "name": "Ahmedpur",
+        "display_name": "Ahmedpur, Sonipat, Haryana, India",
+        "city": "Ahmedpur",
+        "district": "Sonipat",
+        "state": "Haryana",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 28.96987,
+        "longitude": 77.06322,
+        "location_type": "town",
+        "provider": "open_meteo",
+        "relevance_score": 83.6
+      }
+    ]
   },
   "search:IN:ahme:5": {
-    "expires_at": 1798189433.4173121,
+    "expires_at": 1798278094.2471807,
     "payload": [
       {
         "name": "Ahmedabad",
@@ -813,8 +905,27 @@
       }
     ]
   },
+  "search:IN:ahmebad:1": {
+    "expires_at": 1798278307.3586922,
+    "payload": [
+      {
+        "name": "Ahmedabad",
+        "display_name": "Ahmedabad, Gujarat, India",
+        "city": "Ahmedabad",
+        "district": null,
+        "state": "Gujarat",
+        "country": "India",
+        "country_code": "IN",
+        "latitude": 23.0225,
+        "longitude": 72.5714,
+        "location_type": "city",
+        "provider": "fuzzy_fallback",
+        "relevance_score": 87.5
+      }
+    ]
+  },
   "search:IN:ahmedaba:5": {
-    "expires_at": 1798189888.075797,
+    "expires_at": 1798278676.9559588,
     "payload": [
       {
         "name": "Ahmedabad",
@@ -845,22 +956,5 @@
         "relevance_score": 59.6
       }
     ]
-  },
-  "reverse:23.023:72.571": {
-    "expires_at": 1798193196.896809,
-    "payload": {
-      "name": "Kochrab",
-      "display_name": "Kochrab, SabarmatiTaluka, Ahmedabad, Gujarat, 380043, India",
-      "city": null,
-      "district": "Ahmedabad",
-      "state": "Gujarat",
-      "country": "India",
-      "country_code": "IN",
-      "latitude": 23.0225,
-      "longitude": 72.5714,
-      "location_type": "suburb",
-      "provider": "nominatim",
-      "relevance_score": 100.0
-    }
   }
 }

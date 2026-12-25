@@ -22,7 +22,9 @@ export interface RequestOptions {
   auth?: boolean;
 }
 
-export function buildUrl(path: string, query?: Record<string, string | number | boolean | undefined | null>): string {
+export function buildUrl(
+  path: string,
+  query?: Record<string, string | number | boolean | undefined | null>):string{
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   const base = `${API_BASE_URL}${cleanPath}`;
   if (!query) return base;
@@ -62,7 +64,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const targetUrl =
+      /^https?:\/\//i.test(path) || (API_BASE_URL && path.startsWith(API_BASE_URL))
+        ? path
+        : `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+    const response = await fetch(targetUrl, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
